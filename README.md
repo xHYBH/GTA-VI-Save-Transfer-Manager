@@ -10,7 +10,7 @@
   A portable save management utility for Windows.
 </p>
 
-> **Experimental branch notice:** This preview is not a published release. The application version remains 0.1.8, and automatic updates are disabled in this branch.
+> **Experimental branch notice:** This preview is not a published release. The application version remains 0.1.8. The CI preview binary is built with the experimental-preview feature, which disables automatic updates; use the same feature when building this preview locally.
 
 <p align="center">
   <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
