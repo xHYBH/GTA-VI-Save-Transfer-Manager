@@ -218,10 +218,11 @@ impl App {
         }
 
         let destination = PathBuf::from(self.dst.trim());
+        let expected_emulator = self.to.name().to_string();
         let (sender, receiver) = mpsc::channel();
         std::thread::spawn(move || {
-            let result =
-                backup::restore(&destination, &backup_dir).map_err(|error| error.to_string());
+            let result = backup::restore(&destination, &backup_dir, &expected_emulator)
+                .map_err(|error| error.to_string());
             let _ = sender.send(BackgroundResult::Restore(result));
         });
         self.worker = Some(receiver);
