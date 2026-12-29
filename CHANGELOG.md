@@ -4,7 +4,7 @@
 
 - Reject overlapping source and destination save roots and verify the selected source still matches the scanned entries.
 - Stage all selected save versions before commit and roll back committed versions if a transfer commit fails.
-- Add verified backup restore with SHA-256 validation and a pre-restore safety backup.
+- Add verified backup restore with SHA-256 and runner-identity validation plus a pre-restore safety backup.
 - Reject symbolic links and unsafe manifest paths during backup/restore.
 - Make scanning, transfer, restore, drive discovery, and update checks run in background tasks.
 - Bound all-drive discovery by a directory-count and time budget; require manual choice when multiple paths are detected.
