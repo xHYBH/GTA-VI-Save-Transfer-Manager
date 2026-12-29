@@ -146,6 +146,10 @@ pub fn candidates(e: Emulator) -> Vec<PathBuf> {
                 add(parent.join("vodka/data"));
                 add(parent.join("VODKA/data"));
             }
+            for root in local_appdata_roots() {
+                add(root.join("app.skuza.vodka/data"));
+                add(root.join("larp/data"));
+            }
         }
         Emulator::Tequila => {
             if let Some(p) = env::var_os("TEQUILA_DATA_DIR") {
@@ -159,6 +163,11 @@ pub fn candidates(e: Emulator) -> Vec<PathBuf> {
             add(PathBuf::from(r"D:\Games\TEQUILA\runner\data"));
             if let Some(p) = env::var_os("LOCALAPPDATA") {
                 add(PathBuf::from(p).join("tequila/data"));
+            }
+            for root in local_appdata_roots() {
+                add(root.join("tequila/data"));
+                add(root.join("TEQUILA/data"));
+                add(root.join("TEQUILA/runner/data"));
             }
         }
         other => {
@@ -176,9 +185,10 @@ pub fn candidates(e: Emulator) -> Vec<PathBuf> {
 }
 
 fn known_local_appdata_paths(e: Emulator) -> Vec<PathBuf> {
-    let Some(local) = env::var_os("LOCALAPPDATA").map(PathBuf::from) else {
+    let roots = local_appdata_roots();
+    if roots.is_empty() {
         return Vec::new();
-    };
+    }
     let names: &[&str] = match e {
         Emulator::Victory | Emulator::VictoryXmem | Emulator::VictoryRx580 => &["victory/data"],
         Emulator::Mandy => &["Leonida/d3d12/data"],
@@ -214,8 +224,58 @@ fn known_local_appdata_paths(e: Emulator) -> Vec<PathBuf> {
         | Emulator::Tequila
         | Emulator::Vodka => &[],
     };
-    names.iter().map(|path| local.join(path)).collect()
+    roots
+        .into_iter()
+        .flat_map(|root| names.iter().map(move |path| root.join(path)))
+        .collect()
 }
+
+fn local_appdata_roots() -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    if let Some(path) = env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+        roots.push(path);
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        if let Some(home) = env::var_os("HOME").map(PathBuf::from) {
+            roots.push(
+                env::var_os("XDG_DATA_HOME")
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| home.join(".local/share")),
+            );
+            roots.push(
+                env::var_os("XDG_CONFIG_HOME")
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| home.join(".config")),
+            );
+            let wine_prefixes = env::var_os("WINEPREFIX")
+                .map(PathBuf::from)
+                .into_iter()
+                .chain(std::iter::once(home.join(".wine")));
+            for prefix in wine_prefixes {
+                if let Some(user) = env::var_os("USER") {
+                    let user = user.to_string_lossy();
+                    roots.push(
+                        prefix
+                            .join("drive_c/users")
+                            .join(user.as_ref())
+                            .join("AppData/Local"),
+                    );
+                    roots.push(
+                        prefix
+                            .join("drive_c/users")
+                            .join(user.as_ref())
+                            .join("AppData/Roaming"),
+                    );
+                }
+            }
+        }
+    }
+    roots.sort();
+    roots.dedup();
+    roots
+}
+
 fn portable_parents() -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Some(home) = env::var_os("USERPROFILE").map(PathBuf::from) {
@@ -223,6 +283,22 @@ fn portable_parents() -> Vec<PathBuf> {
             out.push(home.join(name));
         }
     }
+    #[cfg(not(target_os = "windows"))]
+    if let Some(home) = env::var_os("HOME").map(PathBuf::from) {
+        for name in [
+            "Desktop",
+            "Downloads",
+            "Documents",
+            ".local/share",
+            ".config",
+        ] {
+            out.push(home.join(name));
+        }
+        for root in ["/mnt", "/media", "/run/media"] {
+            out.push(PathBuf::from(root));
+        }
+    }
+    #[cfg(target_os = "windows")]
     for path in [
         r"C:\Games",
         r"D:\Games",
@@ -265,10 +341,21 @@ pub fn detect_all_drives(e: Emulator) -> Vec<PathBuf> {
 }
 
 fn drive_roots() -> Vec<PathBuf> {
-    (b'A'..=b'Z')
-        .map(|letter| PathBuf::from(format!("{}:\\", letter as char)))
-        .filter(|path| path.is_dir())
-        .collect()
+    #[cfg(target_os = "windows")]
+    {
+        (b'A'..=b'Z')
+            .map(|letter| PathBuf::from(format!("{}:\\", letter as char)))
+            .filter(|path| path.is_dir())
+            .collect()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        ["/mnt", "/media", "/run/media"]
+            .into_iter()
+            .map(PathBuf::from)
+            .filter(|path| path.is_dir())
+            .collect()
+    }
 }
 
 fn collect_data_dirs(
