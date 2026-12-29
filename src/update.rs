@@ -10,7 +10,10 @@ use std::{
 };
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
+#[cfg(feature = "experimental-preview")]
 pub const UPDATE_MANIFEST_URL: Option<&str> = None;
+#[cfg(not(feature = "experimental-preview"))]
+pub const UPDATE_MANIFEST_URL: Option<&str> = Some("https://xhybh.github.io/GTA-VI-Save-Transfer-Manager/update-manifest.json");
 static UPDATE_STARTED: AtomicBool = AtomicBool::new(false);
 const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
 const MAX_PACKAGE_BYTES: u64 = 512 * 1024 * 1024;
