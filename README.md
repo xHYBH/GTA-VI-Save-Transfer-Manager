@@ -4,6 +4,10 @@
 
 The application is built with Rust and egui. It is designed around three rules: the source is never modified, every transfer creates a destination backup, and only validated save data selected by the user is transferred.
 
+<p align="center">
+  <img width="1198" height="672" alt="GTA VI Save Transfer Manager" src="https://github.com/user-attachments/assets/efef41ec-8bb3-4962-8a17-20d5895e3e5b" />
+</p>
+
 ## Current release
 
 - Version: `0.1.8`
