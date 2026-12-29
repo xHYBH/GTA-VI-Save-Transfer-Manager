@@ -19,7 +19,7 @@ The source and destination save folders are not involved in the update operation
 
 ## Current channel
 
-Version `0.1.4` reads the manifest from the permanent GitHub Pages site at `https://xhybh.github.io/Gta6-Save-Transfer/update-manifest.json`. The manifest points to a GitHub Release ZIP and its SHA-256 value. For every future release, update the manifest version, asset URL, and checksum, deploy the Pages change, and then publish the matching release asset.
+Version `0.1.4` reads the manifest from the permanent GitHub Pages site at `https://xhybh.github.io/Gta6-Save-Transfer/update-manifest.json`. The Windows release workflow generates the manifest from the actual ZIP asset and SHA-256 value after publishing each tagged release, then pushes the change to `main` for Pages deployment.
 
 ## Visual theme
 

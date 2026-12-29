@@ -6,7 +6,7 @@ The application is built with Rust and egui. It is designed around three rules: 
 
 ## Current release
 
-- Version: `0.1.3`
+- Version: `0.1.4`
 - Platform: Windows 10/11, 64-bit
 - Distribution: portable ZIP
 - UI: English, neon Vice City-inspired theme
