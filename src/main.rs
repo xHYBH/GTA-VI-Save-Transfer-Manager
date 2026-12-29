@@ -135,7 +135,9 @@ impl App {
     }
 
     fn scan(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            return;
+        }
         let root = PathBuf::from(self.src.trim());
         if self.src.trim().is_empty() {
             self.set_status("Choose a source save folder before scanning.", false);
@@ -152,7 +154,9 @@ impl App {
     }
 
     fn transfer(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            return;
+        }
         if self.from == self.to {
             self.set_status("Source and destination emulators must be different.", false);
             return;
@@ -188,7 +192,9 @@ impl App {
     }
 
     fn restore_backup(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            return;
+        }
         if self.dst.trim().is_empty() {
             self.set_status(
                 "Choose the destination save folder before restoring.",
@@ -224,7 +230,9 @@ impl App {
     }
 
     fn check_update(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            return;
+        }
         let (sender, receiver) = mpsc::channel();
         std::thread::spawn(move || {
             let result = update::check_and_download();
