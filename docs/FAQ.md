@@ -57,6 +57,6 @@ The shipped interface is currently English only. Arabic, right-to-left layout, a
 
 ## How do I restore a backup?
 
-Choose the destination save folder first, then select **Restore Backup…** and choose a backup folder under your Documents backup directory. The application verifies the manifest and every listed SHA-256 value before writing. It creates a separate safety backup of the current destination before restoring. Only files listed in the selected backup are overwritten; unrelated destination files are left in place.
+Choose the destination save folder first, then select **Restore Backup…** and choose a backup folder under your Documents backup directory. The application verifies the manifest, confirms the backup belongs to the selected destination runner, and checks every listed SHA-256 value before writing. It creates a separate safety backup of the current destination before restoring. Only files listed in the selected backup are overwritten; unrelated destination files are left in place.
 
 Do not restore while the game or runner is using the save directory. Keep an independent copy of valuable saves.
