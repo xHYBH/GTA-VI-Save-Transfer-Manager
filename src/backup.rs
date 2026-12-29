@@ -196,12 +196,12 @@ pub fn restore(root: &Path, backup_dir: &Path, expected_emulator: &str) -> Resul
         rollback(&committed);
         let _ = fs::remove_dir_all(&staging);
         return Err(AppError::User(format!(
-            "Restore failed and committed files were rolled back. Safety backup: {}. Cause: {error}",
+            "Restore failed and committed files were rolled back on a best-effort basis. Safety backup: {}. Cause: {error}",
             safety_backup.display()
         )));
     }
 
-    fs::remove_dir_all(&staging)?;
+    let _ = fs::remove_dir_all(&staging);
     Ok(safety_backup)
 }
 
