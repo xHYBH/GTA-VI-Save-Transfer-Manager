@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+- Fixed Arabic layout direction using a dedicated right-to-left interface layout.
+- Exposed only reviewed translations in the language selector until the remaining languages are fully translated.
+- Added translated title and subtitle text and removed misleading English-only language options.
+- Kept save names, titles, filenames, paths, and all game data outside the translation layer.
+
 ## 0.1.5
 
 - Added an in-app language selector for 12 major languages.
