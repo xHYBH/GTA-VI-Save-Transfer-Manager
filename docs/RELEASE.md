@@ -21,7 +21,7 @@ Use this checklist only when the maintainer explicitly approves a release. Exper
 1. Obtain explicit maintainer approval before creating a release tag.
 2. Create and push a matching version tag, for example vX.Y.Z.
 3. Allow the relevant release workflow to build and publish the matching release asset.
-4. Confirm the GitHub Release contains the expected platform asset.
+4. Confirm the GitHub Release contains the expected platform asset and the separate sbom.cdx.json asset.
 5. For Windows, confirm the workflow updates docs/update-manifest.json using the actual release asset URL and generated SHA-256 digest.
 6. Wait for GitHub Pages deployment to complete.
 7. Open the manifest URL and verify its version, URL, and digest against the published ZIP.
