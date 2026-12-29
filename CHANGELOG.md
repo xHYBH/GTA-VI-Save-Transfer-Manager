@@ -1,5 +1,15 @@
 # Changelog
 
+All notable project changes are documented here. This changelog tracks the application and repository; documentation-only maintenance does not change the application version.
+
+## Unreleased
+
+- Improved the README download path, safety guidance, and structural-validation wording.
+- Aligned update, security, package, and release documentation with the GitHub Pages manifest and version 0.1.8.
+- Expanded the project landing page and added FAQ and localization-planning documentation.
+- Added GitHub issue forms and a pull request template.
+- Reserved screenshot locations for maintainer-provided application images; no screenshots were fabricated.
+
 ## 0.1.8
 
 - Added the GTA VI reference artwork as the application identity and bundled asset.

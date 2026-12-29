@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a reproducible problem in the application.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach save files, credentials, personal paths, or unredacted logs. Use a disposable save when reproducing transfer issues.
+  - type: input
+    id: app_version
+    attributes:
+      label: Application version
+      description: For example, 0.1.8.
+      placeholder: 0.1.8
+    validations:
+      required: true
+  - type: input
+    id: runner
+    attributes:
+      label: Runner and build
+      description: Include source/destination runner names and exact build versions if relevant.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact actions needed to reproduce the issue.
+      placeholder: "1. Open the app…"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant redacted logs
+      description: Remove usernames, personal paths, tokens, and private data before posting.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: I did not attach save files, credentials, or unredacted personal information.
+          required: true
+        - label: I can reproduce this with a disposable copy or without risking my only save.
+          required: true

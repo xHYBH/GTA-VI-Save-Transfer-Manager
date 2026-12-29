@@ -1,14 +1,16 @@
 # Runner paths and discovery
 
-The scanner never trusts a candidate path by name alone. It appends the expected GTA VI title/user/SCID structure and accepts the path only when the confirmed save root exists.
+The scanner does not trust a candidate path based on its name alone. It appends the expected title/user/SCID save structure and accepts a location only when the expected save root is present.
 
 ```text
 <data>\\7952987A\\saves\\0009000000000001\\00000000-0000-0000-0000-00007952987a
 ```
 
-## Known Windows candidates
+## Known Windows path candidates
 
-| Runner | Known candidate pattern |
+The names below are path-discovery hints used by the application. They are not a compatibility certification, endorsement, or guarantee that a particular runner build is current or will load a transferred save.
+
+| Runner / family | Known candidate pattern |
 |---|---|
 | VODKA | `%APPDATA%\\app.skuza.vodka\\data`, launcher `paths.dataDir`, `%LOCALAPPDATA%\\larp\\data`, portable `vodka\\data` |
 | TEQUILA | `<installation>\\TEQUILA\\runner\\data`, `<installation>\\tequila\\runner\\data`, `%LOCALAPPDATA%\\tequila\\data` |
@@ -32,12 +34,22 @@ The scanner never trusts a candidate path by name alone. It appends the expected
 | CNF-Larp variants | `%LOCALAPPDATA%\\CNF-Larp-Community\\data`, `CNF-Larp-AMD\\data`, `CNF-Larp\\data` |
 | yotikz / clancy-larp / larp-more-better / vcrr / Palmline | Portable `data` folders plus known local candidates where available |
 
-## All-drive search
+## What the scanner confirms
 
-`Scan All Drives` enumerates mounted Windows letters from `A:` to `Z:` and performs a bounded directory walk. It skips common system-heavy folders such as `Windows`, `$Recycle.Bin`, `System Volume Information`, `node_modules`, and `.git`. It does not recursively read save files during path discovery; the parser reads files only after the user scans a confirmed source folder.
+- The scanner enumerates mounted Windows drive letters from `A:` through `Z:`.
+- The all-drive search performs a bounded directory walk and skips common system-heavy folders such as `Windows`, `$Recycle.Bin`, `System Volume Information`, `node_modules`, and `.git`.
+- Path discovery does not recursively parse every save file. Save parsing occurs after the user scans a confirmed source folder.
+- A candidate is accepted only after the expected save-root structure is found.
 
-Custom or newly renamed runners should be selected with **Choose...**. The selected folder must contain the confirmed structure above.
+## What the scanner does not confirm
+
+- It does not certify that a runner is safe, maintained, or compatible with every save.
+- It does not guarantee that a transferred save will load in-game.
+- It does not guarantee that every custom or future runner path is known.
+- It does not replace manual inspection of the source and destination paths.
+
+Use **Choose...** for custom, renamed, or newly released runners. The selected folder must contain the expected save structure.
 
 ## Sources
 
-The runner list and path conventions were compared with the public `gta6-save-to-anything` runner table and the public GTA VI save path references. Paths can change between unofficial builds, so manual selection remains part of the design.
+Runner names and path conventions are based on public runner path references and the public `gta6-save-to-anything` project. Paths can change between unofficial builds; manual selection remains part of the design.
