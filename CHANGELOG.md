@@ -1,12 +1,5 @@
 # Changelog
 
-## 0.1.5
-
-- Added an in-app language selector for 12 major languages.
-- Added Arabic and Simplified Chinese interface translations with English fallback coverage.
-- Kept save names, filenames, paths, and game data exactly as provided by the save files.
-- Refined the GTA VI-inspired palette into a calmer navy, cyan, and warm accent theme.
-
 ## 0.1.4
 
 - Replaced the temporary Sandbox update endpoint with a permanent GitHub Pages manifest.
