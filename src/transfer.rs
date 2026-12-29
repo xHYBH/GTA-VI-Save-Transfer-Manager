@@ -148,7 +148,7 @@ pub fn transfer(
     }
 
     let _ = fs::remove_dir_all(&staging);
-    Ok(destination)
+    Ok(backup_path)
 }
 
 fn validate_save_root(path: &Path, label: &str) -> Result<()> {
