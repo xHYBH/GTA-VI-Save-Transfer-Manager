@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, experimental/safety-hardening-v0.2.0-preview]
   pull_request:
   workflow_dispatch:
 
