@@ -5,6 +5,9 @@ edition = "2024"
 description = "Offline GTA VI story-save transfer manager for VODKA and TEQUILA"
 license = "MIT"
 
+[features]
+experimental-preview = []
+
 [dependencies]
 aes = "0.8"
 ctr = "0.9"
