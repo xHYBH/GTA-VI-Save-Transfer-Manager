@@ -341,7 +341,9 @@ pub fn detect_all_drives(e: Emulator) -> Vec<PathBuf> {
     let mut visited = 0usize;
     for drive in drive_roots() {
         collect_data_dirs(&drive, 0, &mut data_dirs, &mut seen, &mut visited, deadline);
-        if visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline { break; }
+        if visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline {
+            break;
+        }
     }
     data_dirs
         .into_iter()
@@ -382,7 +384,9 @@ fn collect_data_dirs(
         return;
     };
     for entry in entries.flatten() {
-        if *visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline { break; }
+        if *visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline {
+            break;
+        }
         *visited += 1;
         let path = entry.path();
         let Ok(file_type) = entry.file_type() else {
@@ -443,7 +447,9 @@ pub fn scan(root: &Path) -> Result<Vec<SaveEntry>> {
         for (vn, vp) in vers {
             let p0 = vp.join("0");
             let metadata = match fs::symlink_metadata(&p0) {
-                Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => metadata,
+                Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => {
+                    metadata
+                }
                 Ok(_) => {
                     warnings.push(format!("v{vn}: save data is not a regular file"));
                     continue;
