@@ -3,24 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1b">
+  <meta name="description" content="An unofficial portable Windows utility for inspecting and transferring GTA VI story-save data between compatible PC runners.">
   <title>GTA VI Save Transfer Manager</title>
-  <meta name="description" content="Portable Windows utility for safe GTA VI story-save transfers between compatible runners.">
   <style>
-    :root { color-scheme: dark; --bg:#090b1b; --panel:#11152b; --cyan:#72e8ff; --pink:#ff63c3; --orange:#ffb15c; --text:#edf3ff; --muted:#aab5d4; }
-    * { box-sizing:border-box; } body { margin:0; font:16px/1.6 system-ui,Segoe UI,sans-serif; color:var(--text); background:radial-gradient(circle at 20% 0,#24104d 0,transparent 42%),var(--bg); }
-    main { max-width:980px; margin:0 auto; padding:72px 24px; } .eyebrow { color:var(--cyan); letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
-    h1 { font-size:clamp(2.2rem,6vw,4.8rem); line-height:1.05; margin:.4rem 0 1rem; } h1 span { color:var(--pink); } h2 { color:var(--cyan); margin-top:2.4rem; }
-    .lead { color:var(--muted); max-width:720px; font-size:1.15rem; } .actions { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0; }
-    a.button { display:inline-block; padding:11px 17px; border:1px solid var(--cyan); border-radius:8px; color:var(--text); text-decoration:none; background:#14223b; } a.button.primary { background:linear-gradient(90deg,#9b3f9b,#d85e9c); border-color:var(--pink); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; } .card { padding:18px; border:1px solid #3a3973; border-radius:10px; background:rgba(17,21,43,.86); } .card strong { color:var(--orange); display:block; margin-bottom:5px; } footer { color:var(--muted); margin-top:48px; font-size:.9rem; }
+    :root { color-scheme:dark; --bg:#090b1b; --panel:#11152b; --cyan:#72e8ff; --pink:#ff63c3; --orange:#ffb15c; --text:#edf3ff; --muted:#aab5d4; --line:#34365f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:radial-gradient(circle at 18% 0,#24104d 0,transparent 42%),var(--bg); }
+    a { color:var(--cyan); } a:hover { color:#fff; }
+    main { max-width:1040px; margin:0 auto; padding:64px 24px 48px; }
+    .eyebrow { color:var(--cyan); letter-spacing:.14em; text-transform:uppercase; font-size:.78rem; font-weight:700; }
+    h1 { font-size:clamp(2.35rem,6vw,4.8rem); line-height:1.04; letter-spacing:-.04em; margin:.5rem 0 1rem; }
+    h1 span { color:var(--pink); } h2 { color:var(--cyan); margin:2.7rem 0 .8rem; font-size:1.45rem; }
+    p { margin:.55rem 0; } .lead { color:var(--muted); max-width:760px; font-size:1.15rem; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0 16px; }
+    .button { display:inline-block; padding:11px 17px; border:1px solid var(--cyan); border-radius:8px; color:var(--text); text-decoration:none; background:#14223b; font-weight:650; }
+    .button.primary { background:linear-gradient(90deg,#9b3f9b,#d85e9c); border-color:var(--pink); }
+    .meta { color:var(--muted); font-size:.9rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px; }
+    .card { padding:18px; border:1px solid var(--line); border-radius:10px; background:rgba(17,21,43,.88); }
+    .card strong { color:var(--orange); display:block; margin-bottom:5px; }
+    ol { padding-left:1.35rem; } li { margin:.35rem 0; }
+    .notice { border-left:3px solid var(--orange); padding:10px 15px; background:rgba(255,177,92,.07); color:var(--muted); }
+    footer { color:var(--muted); margin-top:52px; padding-top:20px; border-top:1px solid var(--line); font-size:.9rem; }
+    @media (max-width:600px) { main { padding:42px 18px 32px; } }
   </style>
 </head>
-<body><main>
-  <div class="eyebrow">Portable Windows utility · v0.1.8</div>
+<body>
+<main>
+  <div class="eyebrow">Unofficial third-party project · Windows 10/11 x64 · v0.1.8</div>
   <h1>GTA VI <span>Save Transfer Manager</span></h1>
-  <p class="lead">Inspect and transfer validated GTA VI story saves between compatible PC runners without modifying the source folder. The app is portable, local-first, and free from telemetry.</p>
-  <div class="actions"><a class="button primary" href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">Download latest release</a><a class="button" href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager">View source on GitHub</a></div>
-  <section><h2>Designed for safe transfers</h2><div class="grid"><div class="card"><strong>Source untouched</strong>The source save folder is read-only during transfer and is never deleted.</div><div class="card"><strong>Backups first</strong>Destination data is backed up with SHA-256 verification before writing.</div><div class="card"><strong>Runner discovery</strong>Detect known paths, scan Windows drives, or choose a custom folder.</div><div class="card"><strong>Portable</strong>Extract the ZIP and run the GUI. No Rust, Python, installer, or side package is required.</div></div></section>
-  <section><h2>Update service</h2><p>The desktop updater uses this permanent GitHub Pages site for its release manifest and downloads signed-by-checksum ZIP assets from GitHub Releases.</p></section>
-  <footer>MIT licensed · No telemetry · No cloud save uploads · <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/SECURITY.md" style="color:var(--cyan)">Security and privacy details</a></footer>
-</main></body></html>
+  <p class="lead">Inspect and transfer GTA VI story-save data between compatible PC runners. The portable desktop utility is designed to preserve the source folder, back up the destination before writing, and keep save operations local.</p>
+  <div class="actions">
+    <a class="button primary" href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">Download latest Windows release</a>
+    <a class="button" href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager">View source on GitHub</a>
+  </div>
+  <p class="meta">Portable ZIP · English interface · MIT License · No telemetry or analytics</p>
+
+  <section>
+    <h2>Built around safer transfers</h2>
+    <div class="grid">
+      <div class="card"><strong>Source preservation</strong>The transfer workflow reads from the source and does not intentionally edit or delete its save folder.</div>
+      <div class="card"><strong>Destination backup</strong>Destination data is backed up before transfer, with a SHA-256 manifest.</div>
+      <div class="card"><strong>Save inspection</strong>Review recognized save entries and select which rows to transfer.</div>
+      <div class="card"><strong>Runner discovery</strong>Try known path candidates, scan mounted Windows drives, or choose a custom folder.</div>
+      <div class="card"><strong>Portable application</strong>Extract the Windows x64 ZIP and launch the GUI; no separate Rust or Python installation is required.</div>
+      <div class="card"><strong>Local-first operation</strong>Save scanning, parsing, backup, and transfer are local. Network access is used by the optional updater.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quick start</h2>
+    <ol>
+      <li>Download the latest Windows x64 ZIP from <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">GitHub Releases</a>.</li>
+      <li>Extract it to a normal folder; do not launch the EXE from inside the ZIP.</li>
+      <li>Close the game and both relevant runners.</li>
+      <li>Choose the source and destination, detect or select their folders, and scan the saves.</li>
+      <li>Review the results, select the saves you want, and start the transfer.</li>
+      <li>Confirm the destination backup exists before testing the destination runner.</li>
+    </ol>
+    <p><a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/README.md">Read the full README and usage guide</a>.</p>
+  </section>
+
+  <section>
+    <h2>Important compatibility note</h2>
+    <p class="notice">Structural validation is not an in-game compatibility guarantee. Known runner entries are path-discovery candidates, not certifications. A save may pass parser checks and still fail to load in a particular runner build. Test with a disposable copy and retain an independent backup.</p>
+  </section>
+
+  <section>
+    <h2>Documentation and support</h2>
+    <div class="grid">
+      <div class="card"><strong>FAQ and troubleshooting</strong><a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/FAQ.md">Common questions and recovery guidance</a></div>
+      <div class="card"><strong>Security and privacy</strong><a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/SECURITY.md">Local data boundaries and updater behavior</a></div>
+      <div class="card"><strong>Runner path discovery</strong><a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/PATHS.md">Known candidates and limitations</a></div>
+      <div class="card"><strong>Testing</strong><a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/TESTING.md">Automated checks and manual validation</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Languages</h2>
+    <p>The released interface is currently English only. Arabic, RTL layout, and additional languages are planned, not yet shipped. See the <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/blob/main/docs/LOCALIZATION.md">localization plan</a>.</p>
+  </section>
+
+  <section>
+    <h2>Updates</h2>
+    <p>The optional updater reads the <a href="update-manifest.json">GitHub Pages update manifest</a> and verifies a downloaded release ZIP using SHA-256 before replacement. SHA-256 is an integrity check, not a digital signature.</p>
+  </section>
+
+  <footer>
+    <p>MIT licensed · No telemetry · No cloud save uploads</p>
+    <p>GTA VI Save Transfer Manager is an unofficial third-party project. It is not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive. All trademarks and product names belong to their respective owners.</p>
+  </footer>
+</main>
+</body>
+</html>
