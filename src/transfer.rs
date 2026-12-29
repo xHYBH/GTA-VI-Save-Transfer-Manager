@@ -14,7 +14,12 @@ use std::{
 /// filesystem. Final directories are committed with rename; if any commit
 /// fails, already committed versions are removed again. The destination is
 /// backed up before staging starts and the source is never opened for writing.
-pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, emulator: &str) -> Result<PathBuf> {
+pub fn transfer(
+    entries: &[SaveEntry],
+    source_path: &Path,
+    destination: &Path,
+    emulator: &str,
+) -> Result<PathBuf> {
     let selected: Vec<&SaveEntry> = entries.iter().filter(|entry| entry.selected).collect();
     if selected.is_empty() {
         return Err(AppError::User("No valid saves selected".into()));
@@ -32,7 +37,10 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
 
     for entry in &selected {
         if !safe_slot_name(&entry.name) {
-            return Err(AppError::User(format!("Unsafe save slot name: {}", entry.name)));
+            return Err(AppError::User(format!(
+                "Unsafe save slot name: {}",
+                entry.name
+            )));
         }
         let entry_root = source_root(entry)?.canonicalize()?;
         if entry_root != source {
@@ -43,7 +51,10 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
         let source_file = entry.folder.join("0");
         let source_metadata = fs::symlink_metadata(&source_file)?;
         if !source_metadata.is_file() || source_metadata.file_type().is_symlink() {
-            return Err(AppError::User(format!("Source save {} is not a regular file.", entry.name)));
+            return Err(AppError::User(format!(
+                "Source save {} is not a regular file.",
+                entry.name
+            )));
         }
         let current_data = fs::read(&source_file)?;
         if current_data != entry.data {
@@ -53,7 +64,10 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
             )));
         }
         if entry.data.len() < 0x170 {
-            return Err(AppError::User(format!("Save {} is too short to transfer safely.", entry.name)));
+            return Err(AppError::User(format!(
+                "Save {} is too short to transfer safely.",
+                entry.name
+            )));
         }
     }
 
@@ -72,7 +86,8 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
                 let metadata = fs::symlink_metadata(&slot)?;
                 if !metadata.is_dir() || metadata.file_type().is_symlink() {
                     return Err(AppError::User(format!(
-                        "Destination slot is not a normal directory: {}", slot.display()
+                        "Destination slot is not a normal directory: {}",
+                        slot.display()
                     )));
                 }
             }
@@ -97,14 +112,17 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
     let mut created_slots: Vec<PathBuf> = Vec::new();
     let commit_result = (|| -> Result<()> {
         for (staged, final_path, create_slot) in &planned {
-            let slot = final_path.parent().ok_or_else(|| AppError::User("Invalid destination slot".into()))?;
+            let slot = final_path
+                .parent()
+                .ok_or_else(|| AppError::User("Invalid destination slot".into()))?;
             if *create_slot && !slot.exists() {
                 fs::create_dir(slot)?;
                 created_slots.push(slot.to_path_buf());
             }
             if final_path.exists() {
                 return Err(AppError::User(format!(
-                    "Transfer stopped because the destination already exists: {}", final_path.display()
+                    "Transfer stopped because the destination already exists: {}",
+                    final_path.display()
                 )));
             }
             fs::rename(staged, final_path)?;
@@ -133,7 +151,9 @@ pub fn transfer(entries: &[SaveEntry], source_path: &Path, destination: &Path, e
 
 fn validate_save_root(path: &Path, label: &str) -> Result<()> {
     if !path.is_dir() {
-        return Err(AppError::User(format!("{label} must be an existing confirmed save folder.")));
+        return Err(AppError::User(format!(
+            "{label} must be an existing confirmed save folder."
+        )));
     }
     let expected = [
         crate::scanner::SCID,
@@ -144,11 +164,13 @@ fn validate_save_root(path: &Path, label: &str) -> Result<()> {
     let mut current = path;
     for name in expected {
         if current.file_name().and_then(|value| value.to_str()) != Some(name) {
-            return Err(AppError::User(
-                format!("{label} does not match the expected title/user/SCID save-folder structure."),
-            ));
+            return Err(AppError::User(format!(
+                "{label} does not match the expected title/user/SCID save-folder structure."
+            )));
         }
-        current = current.parent().ok_or_else(|| AppError::User("Invalid destination path".into()))?;
+        current = current
+            .parent()
+            .ok_or_else(|| AppError::User("Invalid destination path".into()))?;
     }
     Ok(())
 }
@@ -158,7 +180,8 @@ fn roots_overlap(source: &Path, destination: &Path) -> bool {
 }
 
 fn source_root(entry: &SaveEntry) -> Result<PathBuf> {
-    entry.folder
+    entry
+        .folder
         .parent()
         .and_then(Path::parent)
         .map(Path::to_path_buf)
@@ -168,7 +191,9 @@ fn source_root(entry: &SaveEntry) -> Result<PathBuf> {
 fn safe_slot_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 64
-        && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
 }
 
 fn unique_staging_path(destination: &Path) -> PathBuf {
@@ -192,13 +217,19 @@ fn next_version(slot: &Path) -> Result<u64> {
         if !entry.file_type()?.is_dir() {
             continue;
         }
-        if let Some(value) = entry.file_name().to_str().and_then(|name| name.strip_prefix('v')) {
+        if let Some(value) = entry
+            .file_name()
+            .to_str()
+            .and_then(|name| name.strip_prefix('v'))
+        {
             if let Ok(version) = value.parse::<u64>() {
                 highest = highest.max(version);
             }
         }
     }
-    highest.checked_add(1).ok_or_else(|| AppError::User("Save version number overflow".into()))
+    highest
+        .checked_add(1)
+        .ok_or_else(|| AppError::User("Save version number overflow".into()))
 }
 
 fn build_manifest(name: &str) -> Vec<u8> {
@@ -221,8 +252,12 @@ fn build_header(data: &[u8]) -> Vec<u8> {
     header[0x24..0x124].copy_from_slice(&data[0x28..0x128]);
     let mut checksum = 0;
     for (start, end) in [
-        (0x10, 0x18), (0x24, 0x124), (0x18, 0x1c),
-        (0x1c, 0x20), (0x20, 0x24), (8, 0xc),
+        (0x10, 0x18),
+        (0x24, 0x124),
+        (0x18, 0x1c),
+        (0x1c, 0x20),
+        (0x20, 0x24),
+        (8, 0xc),
     ] {
         checksum = crate::hash::joaat_signed(&header[start..end], checksum);
     }
