@@ -29,6 +29,8 @@ pub fn transfer(
     validate_save_root(destination, "Destination")?;
     let source = source_path.canonicalize()?;
     let destination = destination.canonicalize()?;
+    validate_save_root(&source, "Resolved source")?;
+    validate_save_root(&destination, "Resolved destination")?;
     if roots_overlap(&source, &destination) {
         return Err(AppError::User(
             "Transfer blocked: source and destination folders overlap. Choose two separate save roots.".into(),
