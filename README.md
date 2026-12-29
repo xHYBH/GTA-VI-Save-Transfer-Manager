@@ -35,9 +35,6 @@ Built with **Rust** and **egui**, the application is designed around three safet
 
 **[Download the latest Windows x64 release](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)**
 
-
-**[Download the latest Windows x64 release](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)**
-
 ### Quick start
 
 1. Download the latest `GTA-VI-Save-Transfer-Windows-x64.zip` from [GitHub Releases](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest).
