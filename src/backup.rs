@@ -123,7 +123,7 @@ pub fn restore(root: &Path, backup_dir: &Path, expected_emulator: &str) -> Resul
     }
 
     // Preserve the current destination before attempting any restore operation.
-    let safety_backup = backup(&root, "pre-restore")?;
+    let safety_backup = backup(&root, expected_emulator)?;
     let staging = root.join(format!(
         ".gta6-restore-{}-{}",
         std::process::id(),
