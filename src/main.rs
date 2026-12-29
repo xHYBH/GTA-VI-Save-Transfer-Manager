@@ -162,257 +162,250 @@ impl eframe::App for App {
             self.fonts_loaded = true;
         }
         apply_theme(ctx);
-        let layout = if self.language == Language::Arabic {
-            egui::Layout::right_to_left(egui::Align::Min)
-        } else {
-            egui::Layout::left_to_right(egui::Align::Min)
-        };
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.with_layout(layout, |ui| {
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                ui.heading(RichText::new("GTA VI SAVE TRANSFER").strong().size(24.0));
                 ui.add_space(12.0);
-                ui.horizontal(|ui| {
-                    ui.heading(RichText::new("GTA VI SAVE TRANSFER").strong().size(24.0));
-                    ui.add_space(12.0);
-                    ui.label(
-                        RichText::new(text(self.language, "tagline"))
-                            .color(Color32::from_rgb(135, 150, 170)),
-                    );
-                });
                 ui.label(
-                    RichText::new(text(self.language, "subtitle"))
-                        .color(Color32::from_rgb(160, 170, 185)),
+                    RichText::new("Offline • Safe • Byte-preserving")
+                        .color(Color32::from_rgb(135, 150, 170)),
                 );
-                ui.add_space(12.0);
+            });
+            ui.label(
+                RichText::new("Transfer story saves between compatible PC emulators")
+                    .color(Color32::from_rgb(160, 170, 185)),
+            );
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                ui.label(text(self.language, "language"));
+                egui::ComboBox::from_id_salt("language_selector")
+                    .selected_text(self.language.name())
+                    .width(125.0)
+                    .show_ui(ui, |ui| {
+                        for language in Language::ALL {
+                            ui.selectable_value(&mut self.language, language, language.name());
+                        }
+                    });
+            });
+
+            ui.group(|ui| {
                 ui.horizontal(|ui| {
-                    ui.label(text(self.language, "language"));
-                    egui::ComboBox::from_id_salt("language_selector")
-                        .selected_text(self.language.name())
-                        .width(125.0)
-                        .show_ui(ui, |ui| {
-                            for language in Language::ALL {
-                                ui.selectable_value(&mut self.language, language, language.name());
+                    ui.label(
+                        RichText::new(text(self.language, "setup"))
+                            .strong()
+                            .color(Color32::from_rgb(120, 190, 255)),
+                    );
+                    ui.add_space(12.0);
+                    ui.label(text(self.language, "choose_emulators"));
+                    if ui.button(text(self.language, "swap")).clicked() {
+                        std::mem::swap(&mut self.from, &mut self.to);
+                        std::mem::swap(&mut self.src, &mut self.dst);
+                    }
+                    if ui.button(text(self.language, "detect_both")).clicked() {
+                        self.detect_both();
+                    }
+                    if ui.button(text(self.language, "scan_drives")).clicked() {
+                        self.detect_both();
+                    }
+                    if ui
+                        .add_sized(
+                            Vec2::new(145.0, 24.0),
+                            egui::Button::new(text(self.language, "updates")),
+                        )
+                        .clicked()
+                    {
+                        self.check_update();
+                    }
+                });
+            });
+            ui.add_space(10.0);
+
+            ui.group(|ui| {
+                ui.label(
+                    RichText::new(text(self.language, "locations"))
+                        .strong()
+                        .size(16.0)
+                        .color(Color32::from_rgb(120, 190, 255)),
+                );
+                ui.label(
+                    RichText::new(text(self.language, "readonly"))
+                        .small()
+                        .color(Color32::from_rgb(155, 165, 180)),
+                );
+                ui.add_space(8.0);
+                ui.columns(2, |columns| {
+                    let source_clicked = path_card(
+                        &mut columns[0],
+                        text(self.language, "read_from"),
+                        text(self.language, "source_folder"),
+                        &mut self.from,
+                        &mut self.src,
+                        self.language,
+                        true,
+                    );
+                    let destination_clicked = path_card(
+                        &mut columns[1],
+                        text(self.language, "write_to"),
+                        text(self.language, "destination_folder"),
+                        &mut self.to,
+                        &mut self.dst,
+                        self.language,
+                        true,
+                    );
+                    if source_clicked {
+                        self.detect_source();
+                    }
+                    if destination_clicked {
+                        self.detect_destination();
+                    }
+                });
+            });
+            ui.add_space(10.0);
+
+            ui.horizontal(|ui| {
+                if ui
+                    .add_sized(
+                        Vec2::new(120.0, 30.0),
+                        egui::Button::new(text(self.language, "scan")),
+                    )
+                    .clicked()
+                {
+                    self.scan();
+                }
+                if ui.button(text(self.language, "select_all")).clicked() {
+                    for entry in &mut self.entries {
+                        entry.selected = true;
+                    }
+                }
+                if ui.button(text(self.language, "clear")).clicked() {
+                    for entry in &mut self.entries {
+                        entry.selected = false;
+                    }
+                }
+                if ui
+                    .add_sized(
+                        Vec2::new(145.0, 30.0),
+                        egui::Button::new(text(self.language, "transfer")),
+                    )
+                    .clicked()
+                {
+                    self.transfer();
+                }
+            });
+            ui.add_space(8.0);
+
+            let selected = self.entries.iter().filter(|e| e.selected).count();
+            let manual = self
+                .entries
+                .iter()
+                .filter(|e| e.kind == SaveKind::Manual)
+                .count();
+            let autosave = self
+                .entries
+                .iter()
+                .filter(|e| e.kind == SaveKind::Autosave)
+                .count();
+            ui.horizontal(|ui| {
+                stat_card(
+                    ui,
+                    text(self.language, "discovered"),
+                    self.entries.len().to_string(),
+                    Color32::from_rgb(100, 170, 235),
+                );
+                stat_card(
+                    ui,
+                    text(self.language, "selected"),
+                    selected.to_string(),
+                    Color32::from_rgb(115, 205, 165),
+                );
+                stat_card(
+                    ui,
+                    text(self.language, "manual"),
+                    manual.to_string(),
+                    Color32::from_rgb(190, 170, 245),
+                );
+                stat_card(
+                    ui,
+                    text(self.language, "autosave"),
+                    autosave.to_string(),
+                    Color32::from_rgb(245, 185, 105),
+                );
+            });
+            ui.add_space(8.0);
+
+            ui.group(|ui| {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(text(self.language, "preview"))
+                            .strong()
+                            .color(Color32::from_rgb(120, 190, 255)),
+                    );
+                    ui.add_space(15.0);
+                    ui.checkbox(&mut self.show_manual, text(self.language, "manual"));
+                    ui.checkbox(&mut self.show_autosave, text(self.language, "autosave"));
+                });
+                ui.separator();
+                egui::ScrollArea::both().max_height(330.0).show(ui, |ui| {
+                    egui::Grid::new("save_table")
+                        .striped(true)
+                        .min_col_width(65.0)
+                        .show(ui, |ui| {
+                            for key in [
+                                "copy", "slot", "type", "title", "progress", "version", "size",
+                                "modified", "status",
+                            ] {
+                                ui.label(RichText::new(text(self.language, key)).strong());
+                            }
+                            ui.end_row();
+                            for entry in &mut self.entries {
+                                if (entry.kind == SaveKind::Manual && !self.show_manual)
+                                    || (entry.kind == SaveKind::Autosave && !self.show_autosave)
+                                {
+                                    continue;
+                                }
+                                ui.checkbox(&mut entry.selected, "");
+                                ui.label(&entry.name);
+                                ui.label(RichText::new(entry.kind.label()).color(
+                                    if entry.kind == SaveKind::Autosave {
+                                        Color32::from_rgb(245, 185, 105)
+                                    } else {
+                                        Color32::from_rgb(190, 170, 245)
+                                    },
+                                ));
+                                ui.label(&entry.info.title);
+                                ui.label(
+                                    entry
+                                        .info
+                                        .progress
+                                        .map(|p| format!("{p}%"))
+                                        .unwrap_or_else(|| "Unknown".into()),
+                                );
+                                ui.label(&entry.version);
+                                ui.label(format!("{} KB", entry.data.len() / 1024));
+                                ui.label(&entry.modified);
+                                ui.label(
+                                    RichText::new(text(self.language, "valid"))
+                                        .color(Color32::from_rgb(115, 205, 165)),
+                                );
+                                ui.end_row();
                             }
                         });
                 });
-
-                ui.group(|ui| {
-                    ui.horizontal(|ui| {
-                        ui.label(
-                            RichText::new(text(self.language, "setup"))
-                                .strong()
-                                .color(Color32::from_rgb(120, 190, 255)),
-                        );
-                        ui.add_space(12.0);
-                        ui.label(text(self.language, "choose_emulators"));
-                        if ui.button(text(self.language, "swap")).clicked() {
-                            std::mem::swap(&mut self.from, &mut self.to);
-                            std::mem::swap(&mut self.src, &mut self.dst);
-                        }
-                        if ui.button(text(self.language, "detect_both")).clicked() {
-                            self.detect_both();
-                        }
-                        if ui.button(text(self.language, "scan_drives")).clicked() {
-                            self.detect_both();
-                        }
-                        if ui
-                            .add_sized(
-                                Vec2::new(145.0, 24.0),
-                                egui::Button::new(text(self.language, "updates")),
-                            )
-                            .clicked()
-                        {
-                            self.check_update();
-                        }
-                    });
-                });
-                ui.add_space(10.0);
-
-                ui.group(|ui| {
-                    ui.label(
-                        RichText::new(text(self.language, "locations"))
-                            .strong()
-                            .size(16.0)
-                            .color(Color32::from_rgb(120, 190, 255)),
-                    );
-                    ui.label(
-                        RichText::new(text(self.language, "readonly"))
-                            .small()
-                            .color(Color32::from_rgb(155, 165, 180)),
-                    );
-                    ui.add_space(8.0);
-                    ui.columns(2, |columns| {
-                        let source_clicked = path_card(
-                            &mut columns[0],
-                            text(self.language, "read_from"),
-                            text(self.language, "source_folder"),
-                            &mut self.from,
-                            &mut self.src,
-                            self.language,
-                            true,
-                        );
-                        let destination_clicked = path_card(
-                            &mut columns[1],
-                            text(self.language, "write_to"),
-                            text(self.language, "destination_folder"),
-                            &mut self.to,
-                            &mut self.dst,
-                            self.language,
-                            true,
-                        );
-                        if source_clicked {
-                            self.detect_source();
-                        }
-                        if destination_clicked {
-                            self.detect_destination();
-                        }
-                    });
-                });
-                ui.add_space(10.0);
-
-                ui.horizontal(|ui| {
-                    if ui
-                        .add_sized(
-                            Vec2::new(120.0, 30.0),
-                            egui::Button::new(text(self.language, "scan")),
-                        )
-                        .clicked()
-                    {
-                        self.scan();
-                    }
-                    if ui.button(text(self.language, "select_all")).clicked() {
-                        for entry in &mut self.entries {
-                            entry.selected = true;
-                        }
-                    }
-                    if ui.button(text(self.language, "clear")).clicked() {
-                        for entry in &mut self.entries {
-                            entry.selected = false;
-                        }
-                    }
-                    if ui
-                        .add_sized(
-                            Vec2::new(145.0, 30.0),
-                            egui::Button::new(text(self.language, "transfer")),
-                        )
-                        .clicked()
-                    {
-                        self.transfer();
-                    }
-                });
-                ui.add_space(8.0);
-
-                let selected = self.entries.iter().filter(|e| e.selected).count();
-                let manual = self
-                    .entries
-                    .iter()
-                    .filter(|e| e.kind == SaveKind::Manual)
-                    .count();
-                let autosave = self
-                    .entries
-                    .iter()
-                    .filter(|e| e.kind == SaveKind::Autosave)
-                    .count();
-                ui.horizontal(|ui| {
-                    stat_card(
-                        ui,
-                        text(self.language, "discovered"),
-                        self.entries.len().to_string(),
-                        Color32::from_rgb(100, 170, 235),
-                    );
-                    stat_card(
-                        ui,
-                        text(self.language, "selected"),
-                        selected.to_string(),
-                        Color32::from_rgb(115, 205, 165),
-                    );
-                    stat_card(
-                        ui,
-                        text(self.language, "manual"),
-                        manual.to_string(),
-                        Color32::from_rgb(190, 170, 245),
-                    );
-                    stat_card(
-                        ui,
-                        text(self.language, "autosave"),
-                        autosave.to_string(),
-                        Color32::from_rgb(245, 185, 105),
-                    );
-                });
-                ui.add_space(8.0);
-
-                ui.group(|ui| {
-                    ui.horizontal(|ui| {
-                        ui.label(
-                            RichText::new(text(self.language, "preview"))
-                                .strong()
-                                .color(Color32::from_rgb(120, 190, 255)),
-                        );
-                        ui.add_space(15.0);
-                        ui.checkbox(&mut self.show_manual, text(self.language, "manual"));
-                        ui.checkbox(&mut self.show_autosave, text(self.language, "autosave"));
-                    });
-                    ui.separator();
-                    egui::ScrollArea::both().max_height(330.0).show(ui, |ui| {
-                        egui::Grid::new("save_table")
-                            .striped(true)
-                            .min_col_width(65.0)
-                            .show(ui, |ui| {
-                                for key in [
-                                    "copy", "slot", "type", "title", "progress", "version", "size",
-                                    "modified", "status",
-                                ] {
-                                    ui.label(RichText::new(text(self.language, key)).strong());
-                                }
-                                ui.end_row();
-                                for entry in &mut self.entries {
-                                    if (entry.kind == SaveKind::Manual && !self.show_manual)
-                                        || (entry.kind == SaveKind::Autosave && !self.show_autosave)
-                                    {
-                                        continue;
-                                    }
-                                    ui.checkbox(&mut entry.selected, "");
-                                    ui.label(&entry.name);
-                                    ui.label(RichText::new(entry.kind.label()).color(
-                                        if entry.kind == SaveKind::Autosave {
-                                            Color32::from_rgb(245, 185, 105)
-                                        } else {
-                                            Color32::from_rgb(190, 170, 245)
-                                        },
-                                    ));
-                                    ui.label(&entry.info.title);
-                                    ui.label(
-                                        entry
-                                            .info
-                                            .progress
-                                            .map(|p| format!("{p}%"))
-                                            .unwrap_or_else(|| "Unknown".into()),
-                                    );
-                                    ui.label(&entry.version);
-                                    ui.label(format!("{} KB", entry.data.len() / 1024));
-                                    ui.label(&entry.modified);
-                                    ui.label(
-                                        RichText::new(text(self.language, "valid"))
-                                            .color(Color32::from_rgb(115, 205, 165)),
-                                    );
-                                    ui.end_row();
-                                }
-                            });
-                    });
-                });
-                ui.add_space(8.0);
-                let color = if self.status_ok {
-                    Color32::from_rgb(115, 205, 165)
-                } else {
-                    Color32::from_rgb(245, 125, 125)
-                };
-                ui.label(RichText::new(format!("STATUS  •  {}", self.status)).color(color));
-                ui.add_space(5.0);
-                ui.label(
-                    RichText::new(text(self.language, "backup_note"))
-                        .small()
-                        .color(Color32::from_rgb(145, 155, 170)),
-                );
             });
+            ui.add_space(8.0);
+            let color = if self.status_ok {
+                Color32::from_rgb(115, 205, 165)
+            } else {
+                Color32::from_rgb(245, 125, 125)
+            };
+            ui.label(RichText::new(format!("STATUS  •  {}", self.status)).color(color));
+            ui.add_space(5.0);
+            ui.label(
+                RichText::new(text(self.language, "backup_note"))
+                    .small()
+                    .color(Color32::from_rgb(145, 155, 170)),
+            );
         });
     }
 }

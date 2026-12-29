@@ -15,9 +15,20 @@ pub enum Language {
 }
 
 impl Language {
-    // Only reviewed translations are exposed in the selector. More languages
-    // can be added after their complete UI text has been reviewed.
-    pub const ALL: [Self; 3] = [Self::English, Self::Arabic, Self::Chinese];
+    pub const ALL: [Self; 12] = [
+        Self::English,
+        Self::Arabic,
+        Self::Spanish,
+        Self::French,
+        Self::German,
+        Self::Portuguese,
+        Self::Italian,
+        Self::Russian,
+        Self::Turkish,
+        Self::Chinese,
+        Self::Japanese,
+        Self::Korean,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -40,8 +51,6 @@ impl Language {
 pub fn text(language: Language, key: &str) -> &'static str {
     match (language, key) {
         (Language::Arabic, "language") => "اللغة",
-        (Language::Arabic, "tagline") => "بدون اتصال • آمن • يحافظ على البيانات",
-        (Language::Arabic, "subtitle") => "نقل تخزينات القصة بين محاكيات الكمبيوتر المتوافقة",
         (Language::Arabic, "setup") => "إعداد النقل",
         (Language::Arabic, "choose_emulators") => "اختر المحاكي للقراءة منه والمحاكي للكتابة إليه.",
         (Language::Arabic, "swap") => "تبديل المصدر / الوجهة",
@@ -84,8 +93,6 @@ pub fn text(language: Language, key: &str) -> &'static str {
         }
 
         (Language::Chinese, "language") => "语言",
-        (Language::Chinese, "tagline") => "离线 • 安全 • 保持数据完整",
-        (Language::Chinese, "subtitle") => "在兼容的 PC 模拟器之间传输故事存档",
         (Language::Chinese, "setup") => "传输设置",
         (Language::Chinese, "choose_emulators") => "选择读取源模拟器和写入目标模拟器。",
         (Language::Chinese, "swap") => "交换源 / 目标",
@@ -124,8 +131,6 @@ pub fn text(language: Language, key: &str) -> &'static str {
         (Language::Chinese, "backup_note") => "每次传输前都会自动创建备份。源文件永远不会被删除。",
         _ => match key {
             "language" => "Language",
-            "tagline" => "Offline • Safe • Byte-preserving",
-            "subtitle" => "Transfer story saves between compatible PC emulators",
             "setup" => "TRANSFER SETUP",
             "choose_emulators" => "Choose the emulator to read from and the emulator to write to.",
             "swap" => "Swap Source / Destination",
