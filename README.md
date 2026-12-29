@@ -74,6 +74,7 @@ Linux is not listed as a supported release platform. An experimental workflow or
 - Distinction between manual/personal saves and the `SARC0015` autosave.
 - User-controlled selection of individual, multiple, all, or no saves.
 - Destination backup creation with a SHA-256 manifest before transfer.
+- CycloneDX SBOM included in platform release archives.
 - A Restore Backup workflow that verifies backup file hashes and creates a safety backup before overwriting matching files.
 - Staged destination writes with best-effort rollback if a commit fails; the source is not written by the transfer workflow.
 - Background scanning, transfer, restore, and update checks so the GUI remains responsive.
