@@ -66,7 +66,7 @@ The portable Windows build does not require a separate Rust or Python installati
 | Network access | Optional update check only |
 | Telemetry / analytics | None |
 
-Linux is not listed as a supported release platform. An experimental workflow or branch is not a published, supported release.
+**Windows 10/11 x64 is the only supported release platform. Linux and Ubuntu builds are not provided.
 
 ## Features
 
@@ -156,7 +156,7 @@ Use **Check for Updates** in the application. The updater reads the manifest hos
 
 SHA-256 is an integrity check; it is **not** a digital signature and does not establish publisher identity by itself.
 
-See [Update behavior](docs/UPDATES.md).
+See [Update behavior](docs/UPDATES.md). This project publishes Windows builds only; Linux and Ubuntu packages are not supported.
 
 ## Troubleshooting and help
 
