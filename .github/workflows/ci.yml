@@ -47,7 +47,7 @@ jobs:
         run: cargo check --locked
 
       - name: Build release binary
-        run: cargo build --release --locked
+        run: cargo build --release --locked --features experimental-preview
 
       - name: Generate CycloneDX SBOM
         shell: bash
