@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Removed the in-app localization system and restored the reviewed English-only interface.
+- Kept save names, titles, filenames, paths, and all game data exactly as provided by the game.
+- Preserved the permanent GitHub Pages update source and SHA-256 verification.
+
 ## 0.1.4
 
 - Replaced the temporary Sandbox update endpoint with a permanent GitHub Pages manifest.
