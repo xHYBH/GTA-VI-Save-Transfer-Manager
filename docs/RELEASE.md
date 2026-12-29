@@ -1,36 +1,40 @@
 # Release procedure
 
-Use this checklist when preparing a new application release. Keep the version in the application, package metadata, Git tag, release asset, and update manifest synchronized.
+Use this checklist only when the maintainer explicitly approves a release. Experimental branches and draft pull requests must not publish assets, tags, or update-manifest changes.
 
 ## Before building
 
-1. Update the version in `Cargo.toml` and `version.json`.
-2. Update `CHANGELOG.md` with user-visible changes.
-3. Review documentation and confirm that platform and compatibility claims match the actual build.
-4. Run `cargo fmt --all -- --check`, `cargo test`, and `cargo check`.
-5. Build the intended Windows x64 release.
-6. Create the portable directory using the current packaging workflow.
-7. Generate and inspect the package checksum file.
-8. Run an archive integrity check such as `unzip -t`.
-9. Inspect the executable as the expected Windows x64 GUI binary.
+1. Confirm the proposed version in Cargo.toml and version.json.
+2. Update CHANGELOG.md with user-visible changes.
+3. Review documentation and ensure platform and compatibility claims match the actual build.
+4. Require the CI workflow to pass on Ubuntu and Windows.
+5. Run formatting, locked tests, and locked compilation checks.
+6. Build the intended platform target and inspect the resulting binary.
+7. Create the portable package and inspect its exact contents.
+8. Generate and inspect the package checksum file.
+9. Run an archive integrity check.
+10. Complete the manual save/restore/update test matrix in Testing and verification.
 
 ## Publish
 
-1. Create and push a matching version tag, for example `vX.Y.Z`.
-2. Allow `.github/workflows/windows-release.yml` to build and publish the matching release asset.
-3. Confirm the GitHub Release contains the expected Windows x64 ZIP.
-4. Confirm the workflow updates `docs/update-manifest.json` using the actual release asset URL and generated SHA-256 digest.
-5. Wait for the GitHub Pages deployment to complete.
-6. Open the manifest URL and verify its version, URL, and digest against the published ZIP.
-7. Test the update path from the previous supported version when practical.
+1. Obtain explicit maintainer approval before creating a release tag.
+2. Create and push a matching version tag, for example vX.Y.Z.
+3. Allow the relevant release workflow to build and publish the matching release asset.
+4. Confirm the GitHub Release contains the expected platform asset.
+5. For Windows, confirm the workflow updates docs/update-manifest.json using the actual release asset URL and generated SHA-256 digest.
+6. Wait for GitHub Pages deployment to complete.
+7. Open the manifest URL and verify its version, URL, and digest against the published ZIP.
+8. Test the update path from the previous supported version when practical.
 
 ## Release integrity
 
 The manifest SHA-256 value must be generated from the exact published ZIP. Do not hand-copy a digest from a different build. SHA-256 is an integrity check, not a digital signature.
 
+Code signing is not configured because no signing identity/certificate is available in the repository. Do not claim that executables are signed unless signing is implemented and verified. See Supply-chain notes.
+
 ## Platform support
 
-Only list platforms for which a release asset is published and the relevant workflow/build has been validated. An experimental branch or successful cross-build alone does not make a platform a supported release.
+Only list platforms for which a release asset is published and the relevant workflow/build has been validated. A successful cross-build or experimental pre-release alone does not establish full platform support.
 
 ## Compatibility claims
 

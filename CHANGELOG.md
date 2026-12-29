@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — experimental safety-hardening preview
+
+- Reject overlapping source and destination save roots and verify the selected source still matches the scanned entries.
+- Stage all selected save versions before commit and roll back committed versions if a transfer commit fails.
+- Add verified backup restore with SHA-256 validation and a pre-restore safety backup.
+- Reject symbolic links and unsafe manifest paths during backup/restore.
+- Make scanning, transfer, restore, drive discovery, and update checks run in background tasks.
+- Bound all-drive discovery by a directory-count and time budget; require manual choice when multiple paths are detected.
+- Surface when a valid older save version was selected after newer versions failed structural checks.
+- Harden the Windows updater with numeric version comparison, exact release URL validation, download size limits, safe ZIP entry selection, and rollback.
+- Add cross-platform CI, Dependabot, least-privilege release workflow permissions, and pinned core Actions.
+
+This is an experimental preview. No release version or update manifest is changed by this branch.
+
 All notable project changes are documented here. This changelog tracks the application and repository; documentation-only maintenance does not change the application version.
 
 ## Unreleased

@@ -7,7 +7,11 @@ use chrono::{DateTime, Local};
 use std::{
     env, fs,
     path::{Path, PathBuf},
+    time::{Duration, Instant},
 };
+
+const MAX_DISCOVERY_DIRS: usize = 20_000;
+const MAX_DISCOVERY_TIME: Duration = Duration::from_secs(5);
 
 pub const TITLE_ID: &str = "7952987A";
 pub const USER: &str = "0009000000000001";
@@ -110,6 +114,8 @@ pub struct SaveEntry {
     pub modified: String,
     pub modified_unix: u64,
     pub kind: SaveKind,
+    /// Newer versions that could not be parsed before a valid fallback was found.
+    pub warnings: Vec<String>,
 }
 
 pub fn candidates(e: Emulator) -> Vec<PathBuf> {
@@ -331,8 +337,11 @@ pub fn detect_all_drives(e: Emulator) -> Vec<PathBuf> {
         .iter()
         .cloned()
         .collect::<std::collections::HashSet<_>>();
+    let deadline = Instant::now() + MAX_DISCOVERY_TIME;
+    let mut visited = 0usize;
     for drive in drive_roots() {
-        collect_data_dirs(&drive, 0, &mut data_dirs, &mut seen);
+        collect_data_dirs(&drive, 0, &mut data_dirs, &mut seen, &mut visited, deadline);
+        if visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline { break; }
     }
     data_dirs
         .into_iter()
@@ -363,14 +372,18 @@ fn collect_data_dirs(
     depth: u8,
     output: &mut Vec<PathBuf>,
     seen: &mut std::collections::HashSet<PathBuf>,
+    visited: &mut usize,
+    deadline: Instant,
 ) {
-    if depth > 4 {
+    if depth > 4 || *visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline {
         return;
     }
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
     for entry in entries.flatten() {
+        if *visited >= MAX_DISCOVERY_DIRS || Instant::now() >= deadline { break; }
+        *visited += 1;
         let path = entry.path();
         let Ok(file_type) = entry.file_type() else {
             continue;
@@ -392,9 +405,9 @@ fn collect_data_dirs(
             name.as_str(),
             "vodka" | "tequila" | "runner" | "games" | "emulators"
         ) {
-            collect_data_dirs(&path, depth + 1, output, seen);
+            collect_data_dirs(&path, depth + 1, output, seen, visited, deadline);
         } else if depth < 4 {
-            collect_data_dirs(&path, depth + 1, output, seen);
+            collect_data_dirs(&path, depth + 1, output, seen, visited, deadline);
         }
     }
 }
@@ -415,7 +428,7 @@ pub fn scan(root: &Path) -> Result<Vec<SaveEntry>> {
         let Some((name, hash)) = n.rsplit_once('~') else {
             continue;
         };
-        if slot_folder(name) != n && !hash.is_empty() {
+        if slot_folder(name) != n || hash.is_empty() {
             continue;
         }
         let mut vers: Vec<(u64, PathBuf)> = fs::read_dir(s.path())?
@@ -426,40 +439,57 @@ pub fn scan(root: &Path) -> Result<Vec<SaveEntry>> {
             })
             .collect();
         vers.sort_by_key(|x| std::cmp::Reverse(x.0));
+        let mut warnings = Vec::new();
         for (vn, vp) in vers {
             let p0 = vp.join("0");
-            if let Ok(data) = fs::read(&p0) {
-                match asav::validate_basic(&data) {
-                    Ok(info) => {
-                        let metadata = fs::metadata(&p0)?;
-                        let modified_time = metadata.modified().unwrap_or(std::time::UNIX_EPOCH);
-                        let modified_unix = modified_time
-                            .duration_since(std::time::UNIX_EPOCH)
-                            .map(|d| d.as_secs())
-                            .unwrap_or(0);
-                        let modified = DateTime::<Local>::from(modified_time)
-                            .format("%Y-%m-%d %H:%M:%S")
-                            .to_string();
-                        out.push(SaveEntry {
-                            name: name.into(),
-                            version: format!("v{vn}"),
-                            folder: vp,
-                            data,
-                            info,
-                            valid: true,
-                            selected: true,
-                            modified,
-                            modified_unix,
-                            kind: if name.eq_ignore_ascii_case("SARC0015") {
-                                SaveKind::Autosave
-                            } else {
-                                SaveKind::Manual
-                            },
-                        });
-                        break;
-                    }
-                    Err(_) => {}
+            let metadata = match fs::symlink_metadata(&p0) {
+                Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => metadata,
+                Ok(_) => {
+                    warnings.push(format!("v{vn}: save data is not a regular file"));
+                    continue;
                 }
+                Err(error) => {
+                    warnings.push(format!("v{vn}: could not inspect save data ({error})"));
+                    continue;
+                }
+            };
+            let data = match fs::read(&p0) {
+                Ok(data) => data,
+                Err(error) => {
+                    warnings.push(format!("v{vn}: could not read save data ({error})"));
+                    continue;
+                }
+            };
+            match asav::validate_basic(&data) {
+                Ok(info) => {
+                    let modified_time = metadata.modified().unwrap_or(std::time::UNIX_EPOCH);
+                    let modified_unix = modified_time
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|duration| duration.as_secs())
+                        .unwrap_or(0);
+                    let modified = DateTime::<Local>::from(modified_time)
+                        .format("%Y-%m-%d %H:%M:%S")
+                        .to_string();
+                    out.push(SaveEntry {
+                        name: name.into(),
+                        version: format!("v{vn}"),
+                        folder: vp,
+                        data,
+                        info,
+                        valid: true,
+                        selected: true,
+                        modified,
+                        modified_unix,
+                        kind: if name.eq_ignore_ascii_case("SARC0015") {
+                            SaveKind::Autosave
+                        } else {
+                            SaveKind::Manual
+                        },
+                        warnings,
+                    });
+                    break;
+                }
+                Err(error) => warnings.push(format!("v{vn}: {error}")),
             }
         }
     }

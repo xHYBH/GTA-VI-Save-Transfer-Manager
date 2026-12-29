@@ -1,32 +1,42 @@
 # Testing and verification
 
-## Automated checks completed
+## Automated CI
 
-The current source test suite contains five passing tests covering:
+The experimental safety-hardening branch adds a CI workflow that runs on pull requests, pushes to main, and manual dispatch on both Ubuntu and Windows. It checks formatting, unit tests, compilation, and release-mode builds using the locked dependency graph.
 
-- Rejection of truncated ASAV input.
-- Rejection of an incorrect magic value.
-- Story progress extraction from ASAV list bits.
-- FNV-1a empty-input basis behavior.
-- Lowercase hashed slot-folder naming.
+A green build does not prove that a save loads in a game or runner.
 
-The release process also verifies Rust formatting, `cargo check`, Windows cross-compilation, PE GUI type, ZIP integrity, and the generated SHA-256 checksum file.
+## Unit tests in the experimental branch
+
+The branch adds tests for:
+
+- ASAV truncated-input and wrong-magic rejection.
+- ASAV progress extraction.
+- FNV-1a basis behavior and slot-folder naming.
+- Unsafe slot-name rejection and source/destination path overlap.
+- Unique transfer staging paths.
+- Backup manifest path traversal rejection.
+- Numeric version ordering and invalid updater versions.
+
+The test suite is expected to contain eleven unit tests after these changes. This count is not a statement that the tests have passed; use the CI result attached to the draft pull request for the actual outcome.
 
 ## Manual Windows checks still required
 
 These require a real Windows machine and representative runner builds:
 
 - Start the GUI without a console window.
-- Detect VODKA and TEQUILA paths.
-- Detect known runners and custom paths.
-- Scan all mounted drives without a hang or excessive disk activity.
+- Detect VODKA and TEQUILA paths, including multiple-match behavior.
+- Confirm drive discovery stops at its configured time and directory limits.
+- Scan while the GUI remains responsive.
 - VODKA to TEQUILA and TEQUILA to VODKA transfers.
 - Multiple manual saves and autosave selection.
 - Source byte equality before and after transfer.
-- Backup creation and restore procedure.
+- Rejection of identical, nested, malformed, and mismatched source/destination roots.
+- Destination backup creation, manifest verification, and restore.
+- Restore rollback after simulated write/rename failure.
 - Existing destination slot/version handling.
 - Interrupted staging and low disk space.
-- Update download, checksum rejection, original-process exit, replacement, rollback copy, and single restart.
-- Load transferred saves in each supported runner.
+- Update URL rejection, checksum rejection, oversized package rejection, safe ZIP extraction, executable replacement, rollback, and restart.
+- Load transferred saves in each exact runner build being described as compatible.
 
 No in-game load result is claimed until it is performed on the actual runner. Do not use irreplaceable saves as the only backup during testing.

@@ -47,3 +47,8 @@ When changing user-visible behavior, review the README and the relevant files un
 - Include test commands and their actual results.
 - Mention any platform, runner, or in-game testing that remains outstanding.
 - Do not attach personal save files, credentials, or unredacted private paths.
+
+
+## Continuous integration
+
+Pull requests should pass the repository CI workflow on Ubuntu and Windows. The workflow runs formatting, unit tests, compilation checks, and a release-mode build. Do not bypass a failing check without documenting the reason and obtaining maintainer review.
