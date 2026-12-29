@@ -38,6 +38,13 @@ jobs:
       - name: Build release executable
         run: cargo build --release --locked --target x86_64-pc-windows-msvc
 
+      - name: Generate CycloneDX SBOM
+        shell: pwsh
+        run: |
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          cargo cyclonedx --format json --all
+          if (-not (Test-Path bom.json)) { throw "CycloneDX SBOM was not generated." }
+
       - name: Create portable package
         shell: pwsh
         run: |
@@ -48,6 +55,7 @@ jobs:
           Copy-Item CHANGELOG.md dist\CHANGELOG.md
           Copy-Item CONTRIBUTING.md dist\CONTRIBUTING.md
           Copy-Item version.json dist\version.json
+          Copy-Item bom.json dist\sbom.cdx.json
           Copy-Item assets dist\assets -Recurse
           Copy-Item docs dist\docs -Recurse
           Get-ChildItem dist -File -Recurse | Where-Object { $_.Name -ne 'checksums.txt' } | Sort-Object FullName | ForEach-Object {
