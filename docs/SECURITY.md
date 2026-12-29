@@ -10,7 +10,7 @@ This document describes the application's intended data boundaries and the exper
 - The transfer workflow validates the source and destination save-root structure and rejects overlapping roots.
 - Selected save versions are prepared in a staging directory on the destination filesystem before commit.
 - If a transfer commit fails, committed versions are removed on a best-effort rollback path. A destination backup is created before staging.
-- Backups include a SHA-256 manifest. Restore verifies every listed file before writing and creates a safety backup of the current destination first.
+- Backups include a SHA-256 manifest. Restore verifies every listed file, checks that the backup belongs to the selected destination runner, and creates a safety backup of the current destination first.
 - Restore overwrites only files listed in the selected manifest; unrelated destination files are not deleted.
 - Symbolic links are rejected during backup and unsafe restore paths are rejected.
 
