@@ -20,7 +20,10 @@ enum BackgroundResult {
     Scan(Result<Vec<SaveEntry>, String>),
     Transfer(Result<PathBuf, String>),
     Restore(Result<PathBuf, String>),
-    Detect { source: Vec<PathBuf>, destination: Vec<PathBuf> },
+    Detect {
+        source: Vec<PathBuf>,
+        destination: Vec<PathBuf>,
+    },
     Update(Result<String, String>),
 }
 
@@ -75,7 +78,10 @@ impl App {
             }
             [] => {
                 self.src.clear();
-                self.set_status(format!("No confirmed {} source folder was found.", self.from.name()), false);
+                self.set_status(
+                    format!("No confirmed {} source folder was found.", self.from.name()),
+                    false,
+                );
             }
             _ => {
                 self.src.clear();
@@ -93,7 +99,13 @@ impl App {
             }
             [] => {
                 self.dst.clear();
-                self.set_status(format!("No confirmed {} destination folder was found.", self.to.name()), false);
+                self.set_status(
+                    format!(
+                        "No confirmed {} destination folder was found.",
+                        self.to.name()
+                    ),
+                    false,
+                );
             }
             _ => {
                 self.dst.clear();
@@ -103,14 +115,19 @@ impl App {
     }
 
     fn detect_both(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            return;
+        }
         let from = self.from;
         let to = self.to;
         let (sender, receiver) = mpsc::channel();
         std::thread::spawn(move || {
             let source = scanner::detect_all_drives(from);
             let destination = scanner::detect_all_drives(to);
-            let _ = sender.send(BackgroundResult::Detect { source, destination });
+            let _ = sender.send(BackgroundResult::Detect {
+                source,
+                destination,
+            });
         });
         self.worker = Some(receiver);
         self.busy = true;
@@ -141,7 +158,10 @@ impl App {
             return;
         }
         if self.src.trim().is_empty() || self.dst.trim().is_empty() {
-            self.set_status("Choose both source and destination save folders first.", false);
+            self.set_status(
+                "Choose both source and destination save folders first.",
+                false,
+            );
             return;
         }
         let selected = self.entries.iter().filter(|entry| entry.selected).count();
@@ -161,29 +181,41 @@ impl App {
         });
         self.worker = Some(receiver);
         self.busy = true;
-        self.set_status(format!("Preparing a verified backup and transferring {selected} save(s)…"), true);
+        self.set_status(
+            format!("Preparing a verified backup and transferring {selected} save(s)…"),
+            true,
+        );
     }
 
     fn restore_backup(&mut self) {
         if self.busy { return; }
         if self.dst.trim().is_empty() {
-            self.set_status("Choose the destination save folder before restoring.", false);
+            self.set_status(
+                "Choose the destination save folder before restoring.",
+                false,
+            );
             return;
         }
         let Some(backup_dir) = rfd::FileDialog::new()
             .set_directory(backup::backups_dir())
-            .pick_folder() else { return; };
+            .pick_folder()
+        else {
+            return;
+        };
         let confirmed = rfd::MessageDialog::new()
             .set_title("Confirm backup restore")
             .set_description("The selected backup will overwrite matching files in the destination. A safety backup of the current destination will be created first. Continue?")
             .set_buttons(rfd::MessageButtons::YesNo)
             .show() == rfd::MessageDialogResult::Yes;
-        if !confirmed { return; }
+        if !confirmed {
+            return;
+        }
 
         let destination = PathBuf::from(self.dst.trim());
         let (sender, receiver) = mpsc::channel();
         std::thread::spawn(move || {
-            let result = backup::restore(&destination, &backup_dir).map_err(|error| error.to_string());
+            let result =
+                backup::restore(&destination, &backup_dir).map_err(|error| error.to_string());
             let _ = sender.send(BackgroundResult::Restore(result));
         });
         self.worker = Some(receiver);
@@ -215,22 +247,50 @@ impl App {
                 None
             }
         };
-        let Some(result) = result else { return; };
+        let Some(result) = result else {
+            return;
+        };
         self.worker = None;
         self.busy = false;
         match result {
             BackgroundResult::Scan(Ok(entries)) => {
-                self.set_status(format!("Scan complete. {} structurally valid save(s) found.", entries.len()), true);
+                self.set_status(
+                    format!(
+                        "Scan complete. {} structurally valid save(s) found.",
+                        entries.len()
+                    ),
+                    true,
+                );
                 self.entries = entries;
             }
             BackgroundResult::Scan(Err(error)) => self.set_status(error, false),
-            BackgroundResult::Transfer(Ok(_)) => self.set_status("Transfer complete. All selected save versions were committed after backup.", true),
+            BackgroundResult::Transfer(Ok(_)) => self.set_status(
+                "Transfer complete. All selected save versions were committed after backup.",
+                true,
+            ),
             BackgroundResult::Transfer(Err(error)) => self.set_status(error, false),
-            BackgroundResult::Restore(Ok(safety_backup)) => self.set_status(format!("Restore complete. The previous destination was backed up at {}.", safety_backup.display()), true),
+            BackgroundResult::Restore(Ok(safety_backup)) => self.set_status(
+                format!(
+                    "Restore complete. The previous destination was backed up at {}.",
+                    safety_backup.display()
+                ),
+                true,
+            ),
             BackgroundResult::Restore(Err(error)) => self.set_status(error, false),
-            BackgroundResult::Detect { source, destination } => {
-                if source.len() == 1 { self.src = source[0].display().to_string(); } else { self.src.clear(); }
-                if destination.len() == 1 { self.dst = destination[0].display().to_string(); } else { self.dst.clear(); }
+            BackgroundResult::Detect {
+                source,
+                destination,
+            } => {
+                if source.len() == 1 {
+                    self.src = source[0].display().to_string();
+                } else {
+                    self.src.clear();
+                }
+                if destination.len() == 1 {
+                    self.dst = destination[0].display().to_string();
+                } else {
+                    self.dst.clear();
+                }
                 self.set_status(format!(
                     "Drive search finished. Source: {} candidate(s); destination: {} candidate(s). Multiple matches require manual selection.",
                     source.len(), destination.len()
@@ -238,7 +298,9 @@ impl App {
             }
             BackgroundResult::Update(Ok(message)) => {
                 self.set_status(message, true);
-                if update::was_update_started() { std::process::exit(0); }
+                if update::was_update_started() {
+                    std::process::exit(0);
+                }
             }
             BackgroundResult::Update(Err(error)) => self.set_status(error, false),
         }
@@ -248,7 +310,9 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.poll_worker();
-        if self.busy { ctx.request_repaint_after(Duration::from_millis(100)); }
+        if self.busy {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
         if !self.fonts_loaded {
             load_windows_font(ctx);
             self.fonts_loaded = true;
