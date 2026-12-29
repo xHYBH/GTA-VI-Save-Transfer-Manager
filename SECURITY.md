@@ -1,7 +1,9 @@
 # Security policy
 
-Please do not publish save files, personal paths, credentials, or private logs in a public issue. Report security-sensitive behavior privately through the repository's Security tab when available, or open an issue containing only a redacted description.
+Please do not publish save files, personal paths, credentials, or private logs in a public issue.
 
-The application's detailed data boundaries, optional update networking, checksum verification, updater process, and release checklist are documented in [`docs/SECURITY.md`](docs/SECURITY.md).
+For security-sensitive behavior, use the repository's **Security** tab for a private report when GitHub enables it for this repository. If private reporting is unavailable, contact the maintainer through a trusted private channel instead of attaching sensitive material publicly.
 
-The project intentionally does not upload save files, collect telemetry, or modify source saves during transfer.
+The application is designed to keep save scanning, parsing, backup, and transfer local. It does not upload save files or collect telemetry as part of its documented normal operation. The optional updater retrieves a release manifest and may download a release ZIP over HTTPS; it verifies the ZIP using SHA-256.
+
+SHA-256 is an integrity check, not a digital signature. Read [docs/SECURITY.md](docs/SECURITY.md) for data boundaries, update behavior, validation limitations, and user safety guidance.

@@ -1,115 +1,200 @@
-# GTA VI Save Transfer Manager
+<p align="center">
+  <!-- Add your uploaded application icon here when ready:
+  <img src="assets/application-icon.png" width="100" alt="Application Icon">
+  -->
+</p>
 
-**GTA VI Save Transfer Manager** is a portable Windows 10/11 x64 desktop utility for inspecting and transferring validated GTA VI story saves between compatible PC runners.
-
-The application is built with Rust and egui. It is designed around three rules: the source is never modified, every transfer creates a destination backup, and only validated save data selected by the user is transferred.
+<h1 align="center">GTA VI Save Transfer Manager</h1>
 
 <p align="center">
-  <img width="1198" height="672" alt="GTA VI Save Transfer Manager" src="https://github.com/user-attachments/assets/efef41ec-8bb3-4962-8a17-20d5895e3e5b" />
+  A portable save management utility for Windows.
 </p>
+
+<p align="center">
+  <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue" alt="Platform: Windows 10/11">
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Built%20with-Rust-orange" alt="Built with Rust">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT">
+  </a>
+  <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
+    <img src="https://img.shields.io/github/v/release/xHYBH/GTA-VI-Save-Transfer-Manager?display_name=tag" alt="Latest release">
+  </a>
+</p>
+
+**GTA VI Save Transfer Manager** is an unofficial, portable Windows utility for inspecting and transferring GTA VI story-save data between compatible PC runners.
+
+Built with **Rust** and **egui**, the application is designed around three safety principles: preserve the source, back up the destination before writing, and let the user choose exactly which detected saves to transfer.
+
+> **Important:** A structurally recognized save is not a guarantee that every runner or game build will load it successfully. In-game compatibility must be tested with the specific runner and version.
+
+## Download
+
+**[Download the latest Windows x64 release](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)**
+
+### Quick start
+
+1. Download the latest `GTA-VI-Save-Transfer-Windows-x64.zip` from [GitHub Releases](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest).
+2. Extract the ZIP to a normal folder. Do not run the application from inside the ZIP.
+3. Launch `GTA-VI-Save-Transfer.exe`.
+4. Close the game and both runners before scanning or transferring saves.
+5. Select the source and destination, scan, review the detected saves, and transfer only the rows you choose.
+
+The portable Windows build does not require a separate Rust or Python installation. Windows system libraries are provided by Windows itself.
 
 ## Current release
 
-- Version: `0.1.8`
-- Platform: Windows 10/11, 64-bit
-- Distribution: portable ZIP
-- UI: English, neon Vice City-inspired theme
-- Network: only the optional update checker uses HTTP(S); save scanning and transfer are local
-- Telemetry and analytics: none
+| Item | Current information |
+|---|---|
+| Application version | `0.1.8` |
+| Supported release platform | Windows 10/11, 64-bit |
+| Package | Portable ZIP |
+| Interface language | English |
+| UI framework | egui |
+| Network access | Optional update check only |
+| Telemetry / analytics | None |
 
-## What the application does
+Linux is not listed as a supported release platform. An experimental workflow or branch is not a published, supported release.
 
-- Selects a source runner and a destination runner in separate **READ FROM** and **WRITE TO** cards.
-- Detects known save locations for supported Windows runners.
-- Scans all available Windows drive letters (`A:` through `Z:`) with a bounded search for portable installations.
-- Allows manual folder selection when an installation uses a custom path.
-- Validates the expected `7952987A\\saves\\...` container structure and basic ASAV fields.
-- Lists saves by slot, type, title, story progress, version, size, modified date/time, and validity.
-- Distinguishes personal/manual saves from the `SARC0015` autosave.
-- Lets the user select one, several, all, or no saves before transfer.
-- Creates a SHA-256 backup manifest before writing to the destination.
-- Writes staged destination versions without editing or deleting the source.
-- Provides an optional `Check for Updates` action.
+## Features
 
-## Supported runners and path policy
-
-The application has known candidates for VODKA, TEQUILA, Victory, Mandy, Vodka Continued, LarpCity, MiniXS, larp-amd, victory-bogdy, JustCity, VIctory-xmem, Darner, ReVIctory, ReVictory-RDNA3, kestrel-next, victory-rx580, Leila, ReVive, vodka-rdna, DarlingLucia, Gimmzy, Kelvaroq, yotikz, clancy-larp, larp-more-better, Palmline, Suspect, coroq, vcrr, and CNF-Larp variants.
-
-Known candidates are only hints. A folder is accepted as a save location only after the application confirms the actual title/user/SCID save structure. See [`docs/PATHS.md`](docs/PATHS.md) for the path table and limitations.
+- Separate **READ FROM** and **WRITE TO** source/destination selection.
+- Detection of known save-location candidates for selected Windows runners.
+- Bounded discovery across mounted Windows drive letters (`A:`–`Z:`) for portable installations.
+- Manual folder selection for custom or renamed installations.
+- Structural checks for the expected `7952987A\\saves\\...` container and basic ASAV fields.
+- A save list showing available metadata such as slot, type, title, story progress, version, size, modified time, and parser status.
+- Distinction between manual/personal saves and the `SARC0015` autosave.
+- User-controlled selection of individual, multiple, all, or no saves.
+- Destination backup creation with a SHA-256 manifest before transfer.
+- Staged writes to the destination; the source is not edited or deleted by the transfer workflow.
+- Optional update checking through the project's GitHub Pages manifest.
 
 ## Basic workflow
 
-1. Close the game and the runners involved in the transfer.
-2. In **READ FROM**, choose the runner containing the saves.
-3. In **WRITE TO**, choose the destination runner.
-4. Use **Detect Path**, **Detect Both Paths**, or **Scan All Drives**. Use **Choose...** for a custom folder.
-5. Press **Scan Saves** and review the table.
-6. Clear or adjust the row checkboxes as needed.
-7. Press **Transfer Selected**.
-8. Review the status message and the backup created before the transfer.
+1. **Close the game and runners.** Do not transfer while either endpoint is actively using the save data.
+2. In **READ FROM**, select the runner that currently contains the saves.
+3. In **WRITE TO**, select the intended destination runner.
+4. Use **Detect Path**, **Detect Both Paths**, or **Scan All Drives**. Use **Choose...** if the folder is custom.
+5. Select **Scan Saves** and inspect the results.
+6. Review the save rows and select only the saves you intend to copy.
+7. Select **Transfer Selected**.
+8. Review the completion status and confirm that the destination backup exists before launching the destination runner.
 
-The source save folder remains unchanged. The destination must be an existing, confirmed save folder.
+The source folder is intended to remain unchanged. The destination must be an existing, confirmed save folder.
+
+## Supported runners: candidates, not compatibility guarantees
+
+The application includes known path candidates for VODKA, TEQUILA, Victory, Mandy, Vodka Continued, LarpCity, MiniXS, larp-amd, victory-bogdy, JustCity, VIctory-xmem, Darner, ReVIctory, ReVictory-RDNA3, kestrel-next, victory-rx580, Leila, ReVive, vodka-rdna, DarlingLucia, Gimmzy, Kelvaroq, yotikz, clancy-larp, larp-more-better, Palmline, Suspect, coroq, vcrr, and CNF-Larp variants.
+
+These names identify **path-discovery candidates** only. A candidate is not proof that a runner is currently maintained, safe, or able to load a transferred save. The application accepts a location only after checking the expected save-folder structure. Manual selection remains available when paths change.
+
+See [Runner paths and discovery](docs/PATHS.md) for the candidate path table and limitations.
+
+## Validation and compatibility
+
+The application's parser checks file/container structure and selected ASAV fields. This is **structural validation**, not a full semantic validation of every game field and not an in-game compatibility test.
+
+- A file can pass structural checks and still fail to load in a particular runner.
+- Runner builds and save formats can change independently.
+- Compatibility should be confirmed with the exact runner build and a disposable test save.
+- Do not treat a parser test result as proof of successful gameplay loading.
+
+See [Testing and verification](docs/TESTING.md).
 
 ## Safety and privacy
 
-The application does not use telemetry, analytics, cloud save synchronization, PowerShell, CMD, or an installer. Save inspection, validation, backup, and transfer are local operations. The optional update checker downloads only a release manifest and a release ZIP when a newer version is available; it does not upload saves or personal files.
+- Save scanning, parsing, backup, and transfer are local operations.
+- The application does not upload saves, user documents, or runner settings.
+- The project does not include telemetry or analytics.
+- The transfer workflow does not intentionally edit or delete the source save folder.
+- Destination data is backed up before transfer; keep an additional independent backup of valuable saves.
+- Close the game and runners before working with their save directories.
+- The optional updater uses HTTPS to retrieve a release manifest and, when applicable, a release ZIP. It verifies the downloaded ZIP using SHA-256 before proceeding.
+- If an update cannot be verified or completed, do not bypass the check or manually replace files with an unverified package.
 
-Backups are written under:
+The default backup location is:
 
 ```text
 %USERPROFILE%\\Documents\\GTA VI Save Transfer\\Backups
 ```
 
-Do not use irreplaceable saves as the only copy. The current project has automated format/parser tests, but it has not been validated by loading a transferred save inside every listed runner.
+Read the full [Security and privacy notes](docs/SECURITY.md).
 
-## Portable package contents
+## Screenshots
 
-```text
-GTA-VI-Save-Transfer-Windows-x64/
-├── GTA-VI-Save-Transfer.exe
-├── README.md
-├── LICENSE
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── version.json
-├── checksums.txt
-├── assets/
-│   ├── gta6-save-transfer.ico
-│   └── gta6-save-transfer-reference.png
-└── docs/
-    ├── PATHS.md
-    ├── PACKAGE-CONTENTS.md
-    ├── RELEASE.md
-    ├── SECURITY.md
-    ├── TESTING.md
-    └── UPDATES.md
-```
+Application screenshots will be added here by the maintainer. No placeholder or illustrative UI images are used.
 
-No Rust, Python, runtime installer, plugin, or external DLL package is required for the portable Windows build. Windows system libraries remain required by the operating system.
+<!--
+When screenshots are ready, add them here using repository-relative paths, for example:
+![Main window](assets/screenshots/main-window.png)
+![Save scan results](assets/screenshots/save-scan.png)
+![Transfer and backup review](assets/screenshots/transfer-review.png)
+-->
+
+## Localization
+
+The shipped interface is currently **English only**. Arabic, right-to-left layout, and additional languages are planned, but are not included in release `0.1.8`.
+
+The localization plan is documented in [Localization](docs/LOCALIZATION.md). Do not assume that adding a translation file alone enables a language until the application has a locale loader, complete message coverage, and layout-direction handling.
 
 ## Updates
 
-The application includes **Check for Updates**. A release manifest is compared with the embedded application version, the ZIP is downloaded only when a newer version exists, and its SHA-256 is checked before installation. The updater starts separately, the original process exits, the EXE is replaced while unlocked, the previous EXE is retained as `GTA-VI-Save-Transfer.exe.previous`, and one new process is started.
+Use **Check for Updates** in the application. The updater reads the manifest hosted on [GitHub Pages](https://xhybh.github.io/GTA-VI-Save-Transfer-Manager/), compares the version, downloads a release ZIP only when a newer version is available, and checks the ZIP's SHA-256 value before replacement.
 
-The project website and permanent update manifest are hosted on GitHub Pages at [xhybh.github.io/GTA-VI-Save-Transfer-Manager](https://xhybh.github.io/GTA-VI-Save-Transfer-Manager/). The updater reads `update-manifest.json` from that site and downloads the verified ZIP from GitHub Releases. Each tagged release updates the manifest version, asset URL, and SHA-256 value automatically.
+SHA-256 is an integrity check; it is **not** a digital signature and does not establish publisher identity by itself.
+
+See [Update behavior](docs/UPDATES.md).
+
+## Troubleshooting and help
+
+- **No saves found:** confirm that the selected folder is the actual runner data folder and contains the expected title/user/SCID structure. Try **Choose...** rather than assuming a candidate path is correct.
+- **Runner not listed:** use manual folder selection. The candidate list is not exhaustive.
+- **Save is rejected:** do not rename or edit the save to bypass validation. Check that the source is complete and use an independent backup.
+- **Transfer is blocked:** close the game and both runners, verify that the destination is a confirmed save folder, and ensure there is enough free disk space.
+- **Transferred save does not load:** parser acceptance is not an in-game compatibility guarantee. Restore the destination backup and report the exact runner build and steps, without uploading private save data.
+- **Updater fails:** keep the current executable, check the network connection, and download releases only from the official repository's Releases page.
+
+For more detail, see [FAQ and troubleshooting](docs/FAQ.md).
 
 ## Build from source
 
-```text
-cargo fmt --all
+Requirements: a Rust toolchain compatible with the repository's `Cargo.toml`, plus the Windows target/toolchain needed for a Windows build.
+
+```bash
+cargo fmt --all -- --check
 cargo test
 cargo check
 cargo build --release
 ```
 
-For the tested cross-build used by this workspace:
+The documented Windows GNU cross-build command is:
 
-```text
+```bash
 cargo build --release --target x86_64-pc-windows-gnu
 ```
 
-## References and license
+See [Contributing](CONTRIBUTING.md) and [Release procedure](docs/RELEASE.md).
 
-The ASAV/container research follows the public project [`Noamb15/gta6-save-to-anything`](https://github.com/Noamb15/gta6-save-to-anything) and its public inspection code. The project also references the public VODKA and TEQUILA repositories for runner path conventions. This application keeps its own UI, backup, path policy, and transfer workflow.
+## Project documentation
 
-This project is released under the MIT License. See [`LICENSE`](LICENSE).
+- [Runner paths and discovery](docs/PATHS.md)
+- [FAQ and troubleshooting](docs/FAQ.md)
+- [Security and privacy](docs/SECURITY.md)
+- [Testing and verification](docs/TESTING.md)
+- [Update behavior](docs/UPDATES.md)
+- [Portable package contents](docs/PACKAGE-CONTENTS.md)
+- [Localization plan](docs/LOCALIZATION.md)
+- [Release procedure](docs/RELEASE.md)
+- [Changelog](CHANGELOG.md)
+
+## Disclaimer
+
+GTA VI Save Transfer Manager is an unofficial third-party project. It is not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive. All trademarks and product names belong to their respective owners.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
