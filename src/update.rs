@@ -35,7 +35,9 @@ pub fn check_and_download() -> Result<String, String> {
     }
     #[cfg(target_os = "windows")]
     {
-        let manifest_url = UPDATE_MANIFEST_URL.ok_or("Updates are currently disabled.")?;
+        let Some(manifest_url) = UPDATE_MANIFEST_URL else {
+            return Ok("Automatic updates are disabled in this experimental preview build.".into());
+        };
         let response = ureq::get(manifest_url)
             .call()
             .map_err(|error| friendly_network_error("Update check failed", error))?;
