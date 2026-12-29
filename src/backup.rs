@@ -62,7 +62,7 @@ pub fn backup(root: &Path, emulator: &str) -> Result<PathBuf> {
 
 /// Restore only files listed in a verified backup manifest. Existing destination
 /// files are moved aside first and restored if any commit operation fails.
-pub fn restore(root: &Path, backup_dir: &Path) -> Result<PathBuf> {
+pub fn restore(root: &Path, backup_dir: &Path, expected_emulator: &str) -> Result<PathBuf> {
     if !root.is_dir() || !backup_dir.is_dir() {
         return Err(AppError::User(
             "Choose an existing destination save folder and backup folder.".into(),
@@ -85,6 +85,12 @@ pub fn restore(root: &Path, backup_dir: &Path) -> Result<PathBuf> {
         ));
     }
     let manifest: Manifest = serde_json::from_slice(&fs::read(&manifest_path)?)?;
+    if manifest.emulator != expected_emulator {
+        return Err(AppError::User(format!(
+            "This backup belongs to {}, not the selected destination {}.",
+            manifest.emulator, expected_emulator
+        )));
+    }
     let mut seen = HashSet::new();
     let mut verified = Vec::new();
 
