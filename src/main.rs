@@ -273,8 +273,11 @@ impl App {
                 self.entries = entries;
             }
             BackgroundResult::Scan(Err(error)) => self.set_status(error, false),
-            BackgroundResult::Transfer(Ok(_)) => self.set_status(
-                "Transfer complete. All selected save versions were committed after backup.",
+            BackgroundResult::Transfer(Ok(backup_path)) => self.set_status(
+                format!(
+                    "Transfer complete. Destination backup saved at {}.",
+                    backup_path.display()
+                ),
                 true,
             ),
             BackgroundResult::Transfer(Err(error)) => self.set_status(error, false),
