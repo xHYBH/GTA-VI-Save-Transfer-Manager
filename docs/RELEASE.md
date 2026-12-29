@@ -12,8 +12,9 @@ Use this checklist only when the maintainer explicitly approves a release. Exper
 6. Build the intended platform target and inspect the resulting binary.
 7. Create the portable package and inspect its exact contents.
 8. Generate and inspect the package checksum file.
-9. Run an archive integrity check.
-10. Complete the manual save/restore/update test matrix in Testing and verification.
+9. Generate the CycloneDX SBOM and confirm it is included in the package.
+10. Run an archive integrity check.
+11. Complete the manual save/restore/update test matrix in Testing and verification.
 
 ## Publish
 
