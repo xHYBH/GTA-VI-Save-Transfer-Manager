@@ -53,15 +53,43 @@ pub fn backup(root: &Path, emulator: &str) -> Result<PathBuf> {
         emulator: emulator.into(),
         files: items,
     };
-    fs::write(
-        dir.join("manifest.json"),
-        serde_json::to_vec_pretty(&manifest)?,
-    )?;
+    let manifest_bytes = serde_json::to_vec_pretty(&manifest)?;
+    if let Err(error) = fs::write(dir.join("manifest.json"), manifest_bytes) {
+        let _ = fs::remove_dir_all(&dir);
+        return Err(error.into());
+    }
+    if let Err(error) = verify_backup_files(&dir, &manifest) {
+        let _ = fs::remove_dir_all(&dir);
+        return Err(error);
+    }
     Ok(dir)
 }
 
 /// Restore only files listed in a verified backup manifest. Existing destination
 /// files are moved aside first and restored if any commit operation fails.
+fn verify_backup_files(backup_dir: &Path, manifest: &Manifest) -> Result<()> {
+    for item in &manifest.files {
+        let relative = safe_relative_path(&item.path)?;
+        ensure_no_symlink_ancestors(backup_dir, &relative)?;
+        let path = backup_dir.join(&relative);
+        let metadata = fs::symlink_metadata(&path)?;
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
+            return Err(AppError::User(format!(
+                "Backup verification failed: {} is not a regular file.",
+                item.path
+            )));
+        }
+        let bytes = fs::read(&path)?;
+        if bytes.len() as u64 != item.size || sha256_hex(&bytes) != item.sha256 {
+            return Err(AppError::User(format!(
+                "Backup verification failed for {}.",
+                item.path
+            )));
+        }
+    }
+    Ok(())
+}
+
 pub fn restore(root: &Path, backup_dir: &Path, expected_emulator: &str) -> Result<PathBuf> {
     if !root.is_dir() || !backup_dir.is_dir() {
         return Err(AppError::User(
