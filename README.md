@@ -84,7 +84,7 @@ No Rust, Python, runtime installer, plugin, or external DLL package is required 
 
 The application includes **Check for Updates**. A release manifest is compared with the embedded application version, the ZIP is downloaded only when a newer version exists, and its SHA-256 is checked before installation. The updater starts separately, the original process exits, the EXE is replaced while unlocked, the previous EXE is retained as `GTA-VI-Save-Transfer.exe.previous`, and one new process is started.
 
-The project website and permanent update manifest are hosted on GitHub Pages at [xhybh.github.io/Gta6-Save-Transfer](https://xhybh.github.io/Gta6-Save-Transfer/). The updater reads `update-manifest.json` from that site and downloads the verified ZIP from GitHub Releases. Each future release must update the manifest version, asset URL, and SHA-256 value before publishing.
+The project website and permanent update manifest are hosted on GitHub Pages at [xhybh.github.io/GTA-VI-Save-Transfer-Manager](https://xhybh.github.io/GTA-VI-Save-Transfer-Manager/). The updater reads `update-manifest.json` from that site and downloads the verified ZIP from GitHub Releases. Each tagged release updates the manifest version, asset URL, and SHA-256 value automatically.
 
 ## Build from source
 
