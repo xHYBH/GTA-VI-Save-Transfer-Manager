@@ -105,5 +105,7 @@ jobs:
         uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf2e0 # v2.2.2
         with:
           name: GTA VI Save Transfer Manager ${{ github.ref_name }} (Linux)
-          files: GTA-VI-Save-Transfer-Linux-x64.tar.gz
+          files: |
+            GTA-VI-Save-Transfer-Linux-x64.tar.gz
+            dist/sbom.cdx.json
           generate_release_notes: true
