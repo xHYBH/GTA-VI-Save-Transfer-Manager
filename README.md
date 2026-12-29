@@ -29,6 +29,10 @@
 
 Built with **Rust** and **egui**, the application is designed around three safety principles: preserve the source, back up the destination before writing, and let the user choose exactly which detected saves to transfer.
 
+<p align="center">
+  <img width="1198" height="672" alt="GTA VI Save Transfer Manager" src="https://github.com/user-attachments/assets/efef41ec-8bb3-4962-8a17-20d5895e3e5b" />
+</p>
+
 > **Important:** A structurally recognized save is not a guarantee that every runner or game build will load it successfully. In-game compatibility must be tested with the specific runner and version.
 
 ## Download
@@ -70,7 +74,10 @@ Linux is not listed as a supported release platform. An experimental workflow or
 - Distinction between manual/personal saves and the `SARC0015` autosave.
 - User-controlled selection of individual, multiple, all, or no saves.
 - Destination backup creation with a SHA-256 manifest before transfer.
-- Staged writes to the destination; the source is not edited or deleted by the transfer workflow.
+- A Restore Backup workflow that verifies backup file hashes and creates a safety backup before overwriting matching files.
+- Staged destination writes with best-effort rollback if a commit fails; the source is not written by the transfer workflow.
+- Background scanning, transfer, restore, and update checks so the GUI remains responsive.
+- Bounded all-drive discovery and explicit manual selection when multiple candidate folders are found.
 - Optional update checking through the project's GitHub Pages manifest.
 
 ## Basic workflow
@@ -78,11 +85,11 @@ Linux is not listed as a supported release platform. An experimental workflow or
 1. **Close the game and runners.** Do not transfer while either endpoint is actively using the save data.
 2. In **READ FROM**, select the runner that currently contains the saves.
 3. In **WRITE TO**, select the intended destination runner.
-4. Use **Detect Path**, **Detect Both Paths**, or **Scan All Drives**. Use **Choose...** if the folder is custom.
+4. Use **Detect Path** or **Detect Both Paths**. Use **Choose...** if the folder is custom. Drive discovery is bounded; if multiple candidates are found, choose the intended folder manually.
 5. Select **Scan Saves** and inspect the results.
 6. Review the save rows and select only the saves you intend to copy.
 7. Select **Transfer Selected**.
-8. Review the completion status and confirm that the destination backup exists before launching the destination runner.
+8. Review the completion status and confirm that the destination backup exists before launching the destination runner. Use **Restore Backup…** to select a verified backup; the current destination is backed up before restore.
 
 The source folder is intended to remain unchanged. The destination must be an existing, confirmed save folder.
 
@@ -122,7 +129,7 @@ The default backup location is:
 %USERPROFILE%\\Documents\\GTA VI Save Transfer\\Backups
 ```
 
-Read the full [Security and privacy notes](docs/SECURITY.md).
+Read the full [Security and privacy notes](docs/SECURITY.md). The restore operation overwrites only files listed in the selected backup manifest and does not delete unrelated destination files.
 
 ## Screenshots
 
@@ -147,7 +154,7 @@ Use **Check for Updates** in the application. The updater reads the manifest hos
 
 SHA-256 is an integrity check; it is **not** a digital signature and does not establish publisher identity by itself.
 
-See [Update behavior](docs/UPDATES.md).
+See [Update behavior](docs/UPDATES.md). The updater is currently Windows-only; Linux packages use their separate release channel.
 
 ## Troubleshooting and help
 
@@ -189,6 +196,7 @@ See [Contributing](CONTRIBUTING.md) and [Release procedure](docs/RELEASE.md).
 - [Portable package contents](docs/PACKAGE-CONTENTS.md)
 - [Localization plan](docs/LOCALIZATION.md)
 - [Release procedure](docs/RELEASE.md)
+- [Supply-chain notes](docs/SUPPLY-CHAIN.md)
 - [Changelog](CHANGELOG.md)
 
 ## Disclaimer

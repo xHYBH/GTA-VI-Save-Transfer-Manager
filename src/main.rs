@@ -10,6 +10,19 @@ mod update;
 
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use scanner::{Emulator, SaveEntry, SaveKind};
+use std::{
+    path::PathBuf,
+    sync::mpsc::{self, Receiver, TryRecvError},
+    time::Duration,
+};
+
+enum BackgroundResult {
+    Scan(Result<Vec<SaveEntry>, String>),
+    Transfer(Result<PathBuf, String>),
+    Restore(Result<PathBuf, String>),
+    Detect { source: Vec<PathBuf>, destination: Vec<PathBuf> },
+    Update(Result<String, String>),
+}
 
 struct App {
     from: Emulator,
@@ -23,6 +36,8 @@ struct App {
     logo_texture: Option<egui::TextureHandle>,
     show_manual: bool,
     show_autosave: bool,
+    worker: Option<Receiver<BackgroundResult>>,
+    busy: bool,
 }
 
 impl Default for App {
@@ -39,6 +54,8 @@ impl Default for App {
             logo_texture: None,
             show_manual: true,
             show_autosave: true,
+            worker: None,
+            busy: false,
         }
     }
 }
@@ -51,110 +68,186 @@ impl App {
 
     fn detect_source(&mut self) {
         let paths = scanner::detect(self.from);
-        if let Some(path) = paths.first() {
-            self.src = path.display().to_string();
-            self.set_status(format!("Detected {} source path(s).", paths.len()), true);
-        } else {
-            self.set_status(
-                format!("No confirmed {} source folder was found.", self.from.name()),
-                false,
-            );
+        match paths.as_slice() {
+            [path] => {
+                self.src = path.display().to_string();
+                self.set_status("One source save folder detected.", true);
+            }
+            [] => {
+                self.src.clear();
+                self.set_status(format!("No confirmed {} source folder was found.", self.from.name()), false);
+            }
+            _ => {
+                self.src.clear();
+                self.set_status(format!("{} source folders found. Choose the correct one manually; none was selected automatically.", paths.len()), false);
+            }
         }
     }
 
     fn detect_destination(&mut self) {
         let paths = scanner::detect(self.to);
-        if let Some(path) = paths.first() {
-            self.dst = path.display().to_string();
-            self.set_status(
-                format!("Detected {} destination path(s).", paths.len()),
-                true,
-            );
-        } else {
-            self.set_status(
-                format!(
-                    "No confirmed {} destination folder was found.",
-                    self.to.name()
-                ),
-                false,
-            );
+        match paths.as_slice() {
+            [path] => {
+                self.dst = path.display().to_string();
+                self.set_status("One destination save folder detected.", true);
+            }
+            [] => {
+                self.dst.clear();
+                self.set_status(format!("No confirmed {} destination folder was found.", self.to.name()), false);
+            }
+            _ => {
+                self.dst.clear();
+                self.set_status(format!("{} destination folders found. Choose the correct one manually; none was selected automatically.", paths.len()), false);
+            }
         }
     }
 
     fn detect_both(&mut self) {
-        let source = scanner::detect_all_drives(self.from);
-        let destination = scanner::detect_all_drives(self.to);
-        if let Some(path) = source.first() {
-            self.src = path.display().to_string();
-        }
-        if let Some(path) = destination.first() {
-            self.dst = path.display().to_string();
-        }
-        self.set_status(
-            format!(
-                "All drives scanned. Source: {} path(s) | destination: {} path(s).",
-                source.len(),
-                destination.len()
-            ),
-            !source.is_empty() && !destination.is_empty(),
-        );
+        if self.busy { return; }
+        let from = self.from;
+        let to = self.to;
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let source = scanner::detect_all_drives(from);
+            let destination = scanner::detect_all_drives(to);
+            let _ = sender.send(BackgroundResult::Detect { source, destination });
+        });
+        self.worker = Some(receiver);
+        self.busy = true;
+        self.set_status("Searching mounted drives…", true);
     }
 
     fn scan(&mut self) {
-        match scanner::scan(std::path::Path::new(&self.src)) {
-            Ok(entries) => {
-                self.set_status(
-                    format!("Scan complete. {} valid save(s) found.", entries.len()),
-                    true,
-                );
-                self.entries = entries;
-            }
-            Err(error) => self.set_status(error.to_string(), false),
+        if self.busy { return; }
+        let root = PathBuf::from(self.src.trim());
+        if self.src.trim().is_empty() {
+            self.set_status("Choose a source save folder before scanning.", false);
+            return;
         }
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = scanner::scan(&root).map_err(|error| error.to_string());
+            let _ = sender.send(BackgroundResult::Scan(result));
+        });
+        self.worker = Some(receiver);
+        self.busy = true;
+        self.set_status("Scanning saves…", true);
     }
 
     fn transfer(&mut self) {
+        if self.busy { return; }
         if self.from == self.to {
             self.set_status("Source and destination emulators must be different.", false);
             return;
         }
-        let selected = self.entries.iter().filter(|e| e.selected).count();
+        if self.src.trim().is_empty() || self.dst.trim().is_empty() {
+            self.set_status("Choose both source and destination save folders first.", false);
+            return;
+        }
+        let selected = self.entries.iter().filter(|entry| entry.selected).count();
         if selected == 0 {
             self.set_status("Select at least one save before transferring.", false);
             return;
         }
-        match transfer::transfer(
-            &self.entries,
-            std::path::Path::new(&self.dst),
-            self.to.name(),
-        ) {
-            Ok(_) => self.set_status(
-                format!(
-                    "Transfer complete. {} save(s) copied after backup.",
-                    selected
-                ),
-                true,
-            ),
-            Err(error) => self.set_status(error.to_string(), false),
+        let entries = self.entries.clone();
+        let source = PathBuf::from(self.src.trim());
+        let destination = PathBuf::from(self.dst.trim());
+        let emulator = self.to.name().to_string();
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = transfer::transfer(&entries, &source, &destination, &emulator)
+                .map_err(|error| error.to_string());
+            let _ = sender.send(BackgroundResult::Transfer(result));
+        });
+        self.worker = Some(receiver);
+        self.busy = true;
+        self.set_status(format!("Preparing a verified backup and transferring {selected} save(s)…"), true);
+    }
+
+    fn restore_backup(&mut self) {
+        if self.busy { return; }
+        if self.dst.trim().is_empty() {
+            self.set_status("Choose the destination save folder before restoring.", false);
+            return;
         }
+        let Some(backup_dir) = rfd::FileDialog::new()
+            .set_directory(backup::backups_dir())
+            .pick_folder() else { return; };
+        let confirmed = rfd::MessageDialog::new()
+            .set_title("Confirm backup restore")
+            .set_description("The selected backup will overwrite matching files in the destination. A safety backup of the current destination will be created first. Continue?")
+            .set_buttons(rfd::MessageButtons::YesNo)
+            .show() == rfd::MessageDialogResult::Yes;
+        if !confirmed { return; }
+
+        let destination = PathBuf::from(self.dst.trim());
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = backup::restore(&destination, &backup_dir).map_err(|error| error.to_string());
+            let _ = sender.send(BackgroundResult::Restore(result));
+        });
+        self.worker = Some(receiver);
+        self.busy = true;
+        self.set_status("Verifying backup and preparing restore…", true);
     }
 
     fn check_update(&mut self) {
-        self.set_status("Checking for updates...", true);
-        match update::check_and_download() {
-            Ok(message) => {
-                self.set_status(message, true);
-                if update::was_update_started() {
-                    std::process::exit(0);
-                }
+        if self.busy { return; }
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = update::check_and_download();
+            let _ = sender.send(BackgroundResult::Update(result));
+        });
+        self.worker = Some(receiver);
+        self.busy = true;
+        self.set_status("Checking for updates…", true);
+    }
+
+    fn poll_worker(&mut self) {
+        let result = match self.worker.as_ref().map(Receiver::try_recv) {
+            Some(Ok(result)) => Some(result),
+            Some(Err(TryRecvError::Empty)) | None => None,
+            Some(Err(TryRecvError::Disconnected)) => {
+                self.worker = None;
+                self.busy = false;
+                self.set_status("Background task stopped unexpectedly.", false);
+                None
             }
-            Err(error) => self.set_status(error, false),
+        };
+        let Some(result) = result else { return; };
+        self.worker = None;
+        self.busy = false;
+        match result {
+            BackgroundResult::Scan(Ok(entries)) => {
+                self.set_status(format!("Scan complete. {} structurally valid save(s) found.", entries.len()), true);
+                self.entries = entries;
+            }
+            BackgroundResult::Scan(Err(error)) => self.set_status(error, false),
+            BackgroundResult::Transfer(Ok(_)) => self.set_status("Transfer complete. All selected save versions were committed after backup.", true),
+            BackgroundResult::Transfer(Err(error)) => self.set_status(error, false),
+            BackgroundResult::Restore(Ok(safety_backup)) => self.set_status(format!("Restore complete. The previous destination was backed up at {}.", safety_backup.display()), true),
+            BackgroundResult::Restore(Err(error)) => self.set_status(error, false),
+            BackgroundResult::Detect { source, destination } => {
+                if source.len() == 1 { self.src = source[0].display().to_string(); } else { self.src.clear(); }
+                if destination.len() == 1 { self.dst = destination[0].display().to_string(); } else { self.dst.clear(); }
+                self.set_status(format!(
+                    "Drive search finished. Source: {} candidate(s); destination: {} candidate(s). Multiple matches require manual selection.",
+                    source.len(), destination.len()
+                ), !source.is_empty() && !destination.is_empty());
+            }
+            BackgroundResult::Update(Ok(message)) => {
+                self.set_status(message, true);
+                if update::was_update_started() { std::process::exit(0); }
+            }
+            BackgroundResult::Update(Err(error)) => self.set_status(error, false),
         }
     }
 }
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.poll_worker();
+        if self.busy { ctx.request_repaint_after(Duration::from_millis(100)); }
         if !self.fonts_loaded {
             load_windows_font(ctx);
             self.fonts_loaded = true;
@@ -197,7 +290,7 @@ impl eframe::App for App {
                         std::mem::swap(&mut self.src, &mut self.dst);
                     }
                     if ui.button("Detect Both Paths").clicked() { self.detect_both(); }
-                    if ui.button("Scan All Drives").clicked() { self.detect_both(); }
+                    if self.busy { ui.spinner(); }
                     if ui
                         .add_sized(Vec2::new(145.0, 24.0), egui::Button::new("Check for Updates"))
                         .clicked()
@@ -222,10 +315,11 @@ impl eframe::App for App {
             ui.add_space(10.0);
 
             ui.horizontal(|ui| {
-                if ui.add_sized(Vec2::new(120.0, 30.0), egui::Button::new("Scan Saves")).clicked() { self.scan(); }
-                if ui.button("Select All").clicked() { for entry in &mut self.entries { entry.selected = true; } }
-                if ui.button("Clear Selection").clicked() { for entry in &mut self.entries { entry.selected = false; } }
-                if ui.add_sized(Vec2::new(145.0, 30.0), egui::Button::new("Transfer Selected")).clicked() { self.transfer(); }
+                if ui.add_enabled(!self.busy, egui::Button::new("Scan Saves")).clicked() { self.scan(); }
+                if ui.add_enabled(!self.busy, egui::Button::new("Select All")).clicked() { for entry in &mut self.entries { entry.selected = true; } }
+                if ui.add_enabled(!self.busy, egui::Button::new("Clear Selection")).clicked() { for entry in &mut self.entries { entry.selected = false; } }
+                if ui.add_enabled(!self.busy, egui::Button::new("Transfer Selected")).clicked() { self.transfer(); }
+                if ui.add_enabled(!self.busy, egui::Button::new("Restore Backup…")).clicked() { self.restore_backup(); }
             });
             ui.add_space(8.0);
 
@@ -262,7 +356,14 @@ impl eframe::App for App {
                             ui.label(&entry.version);
                             ui.label(format!("{} KB", entry.data.len() / 1024));
                             ui.label(&entry.modified);
-                            ui.label(RichText::new("VALID").color(Color32::from_rgb(115, 205, 165)));
+                            let status = ui.label(if entry.warnings.is_empty() {
+                                RichText::new("STRUCTURE OK").color(Color32::from_rgb(115, 205, 165))
+                            } else {
+                                RichText::new("OLDER FALLBACK").color(Color32::from_rgb(245, 185, 105))
+                            });
+                            if !entry.warnings.is_empty() {
+                                status.on_hover_text(entry.warnings.join("\n"));
+                            }
                             ui.end_row();
                         }
                     });
@@ -271,8 +372,11 @@ impl eframe::App for App {
             ui.add_space(8.0);
             let color = if self.status_ok { Color32::from_rgb(115, 205, 165) } else { Color32::from_rgb(245, 125, 125) };
             ui.label(RichText::new(format!("STATUS  •  {}", self.status)).color(color));
+            if self.busy {
+                ui.label(RichText::new("A background task is running. The window remains responsive; wait for the status to update.").small().color(Color32::from_rgb(135, 190, 230)));
+            }
             ui.add_space(5.0);
-            ui.label(RichText::new("Backups are created automatically before every transfer. The source is never deleted.").small().color(Color32::from_rgb(145, 155, 170)));
+            ui.label(RichText::new("Transfers create a verified destination backup first. Restore Backup verifies SHA-256 and creates a safety backup before overwriting matching files.").small().color(Color32::from_rgb(145, 155, 170)));
         });
     }
 }
