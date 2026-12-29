@@ -1,0 +1,24 @@
+# Rust build output
+/target/
+
+# Local editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Local release staging and generated archives
+/dist/
+/GTA-VI-Save-Transfer-Windows-x64/
+/GTA-VI-Save-Transfer-Windows-x64.zip
+
+# Local update-feed test artifacts
+/update-feed/
+
+# Secrets and machine-local configuration
+.env
+.env.*
+*.pem
+*.key
