@@ -10,6 +10,8 @@
   A portable save management utility for Windows.
 </p>
 
+> **Experimental branch notice:** This preview is not a published release. The application version remains 0.1.8, and automatic updates are disabled in this branch.
+
 <p align="center">
   <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue" alt="Platform: Windows 10/11">
