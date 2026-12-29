@@ -29,7 +29,10 @@ struct Manifest {
 pub fn check_and_download() -> Result<String, String> {
     #[cfg(not(target_os = "windows"))]
     {
-        return Ok("Automatic updates are disabled on this platform. Use the official platform release.".into());
+        return Ok(
+            "Automatic updates are disabled on this platform. Use the official platform release."
+                .into(),
+        );
     }
     #[cfg(target_os = "windows")]
     {
@@ -38,7 +41,9 @@ pub fn check_and_download() -> Result<String, String> {
             .call()
             .map_err(|error| friendly_network_error("Update check failed", error))?;
         let mut bytes = Vec::new();
-        response.into_reader().take(MAX_MANIFEST_BYTES + 1)
+        response
+            .into_reader()
+            .take(MAX_MANIFEST_BYTES + 1)
             .read_to_end(&mut bytes)
             .map_err(|error| format!("Could not read update manifest: {error}"))?;
         if bytes.len() as u64 > MAX_MANIFEST_BYTES {
@@ -48,14 +53,18 @@ pub fn check_and_download() -> Result<String, String> {
             .map_err(|error| format!("Invalid update manifest: {error}"))?;
         validate_manifest(&manifest)?;
         if !is_newer_version(&manifest.version, CURRENT_VERSION) {
-            return Ok(format!("You already have the latest version ({CURRENT_VERSION})."));
+            return Ok(format!(
+                "You already have the latest version ({CURRENT_VERSION})."
+            ));
         }
 
         let response = ureq::get(&manifest.url)
             .call()
             .map_err(|error| friendly_network_error("Update download failed", error))?;
         let mut package = Vec::new();
-        response.into_reader().take(MAX_PACKAGE_BYTES + 1)
+        response
+            .into_reader()
+            .take(MAX_PACKAGE_BYTES + 1)
             .read_to_end(&mut package)
             .map_err(|error| format!("Could not read update package: {error}"))?;
         if package.len() as u64 > MAX_PACKAGE_BYTES {
@@ -67,14 +76,18 @@ pub fn check_and_download() -> Result<String, String> {
 
         let temp = std::env::temp_dir().join(format!("gta6-update-{}.zip", std::process::id()));
         fs::write(&temp, package).map_err(|error| format!("Could not save update: {error}"))?;
-        let exe = std::env::current_exe().map_err(|error| format!("Could not locate application: {error}"))?;
+        let exe = std::env::current_exe()
+            .map_err(|error| format!("Could not locate application: {error}"))?;
         Command::new(exe)
             .arg("--apply-update")
             .arg(&temp)
             .spawn()
             .map_err(|error| format!("Could not start updater: {error}"))?;
         UPDATE_STARTED.store(true, Ordering::SeqCst);
-        Ok(format!("Update {} verified and downloaded. The application will restart now.", manifest.version))
+        Ok(format!(
+            "Update {} verified and downloaded. The application will restart now.",
+            manifest.version
+        ))
     }
 }
 
@@ -83,7 +96,8 @@ pub fn was_update_started() -> bool {
 }
 
 pub fn apply_from_args(args: &[String]) -> Result<(), String> {
-    let Some(zip_path) = args.windows(2)
+    let Some(zip_path) = args
+        .windows(2)
         .find_map(|pair| (pair[0] == "--apply-update").then(|| PathBuf::from(&pair[1])))
     else {
         return Ok(());
@@ -108,30 +122,42 @@ pub fn apply_from_args(args: &[String]) -> Result<(), String> {
         let staged_exe = staging.join("replacement.exe");
         fs::rename(extracted, &staged_exe).map_err(|error| error.to_string())?;
 
-        let backup = current.with_file_name(format!("GTA-VI-Save-Transfer.exe.previous-{}", CURRENT_VERSION));
+        let backup = current.with_file_name(format!(
+            "GTA-VI-Save-Transfer.exe.previous-{}",
+            CURRENT_VERSION
+        ));
         let mut renamed = false;
         for _ in 0..120 {
             match fs::rename(&current, &backup) {
-                Ok(()) => { renamed = true; break; }
+                Ok(()) => {
+                    renamed = true;
+                    break;
+                }
                 Err(_) => thread::sleep(Duration::from_millis(250)),
             }
         }
         if !renamed {
             let _ = fs::remove_dir_all(&staging);
-            return Err("The application is still in use; updater could not replace it safely.".into());
+            return Err(
+                "The application is still in use; updater could not replace it safely.".into(),
+            );
         }
 
         if let Err(error) = fs::rename(&staged_exe, &current) {
             let _ = fs::rename(&backup, &current);
             let _ = fs::remove_dir_all(&staging);
-            return Err(format!("Could not install update; previous executable restored: {error}"));
+            return Err(format!(
+                "Could not install update; previous executable restored: {error}"
+            ));
         }
 
         if let Err(error) = Command::new(&current).spawn() {
             let _ = fs::remove_file(&current);
             let _ = fs::rename(&backup, &current);
             let _ = fs::remove_dir_all(&staging);
-            return Err(format!("Updated application did not start; previous executable restored: {error}"));
+            return Err(format!(
+                "Updated application did not start; previous executable restored: {error}"
+            ));
         }
 
         let _ = fs::remove_file(&zip_path);
@@ -161,8 +187,11 @@ fn extract_expected_executable(zip_path: &Path, staging: &Path) -> Result<PathBu
                 return Err("Update executable exceeds the 256 MiB safety limit.".into());
             }
             let target = staging.join(EXPECTED_EXE);
-            let mut output = fs::OpenOptions::new().write(true).create_new(true)
-                .open(&target).map_err(|error| error.to_string())?;
+            let mut output = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&target)
+                .map_err(|error| error.to_string())?;
             let copied = std::io::copy(&mut entry.take(MAX_EXECUTABLE_BYTES + 1), &mut output)
                 .map_err(|error| error.to_string())?;
             if copied > MAX_EXECUTABLE_BYTES {
@@ -187,7 +216,8 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), String> {
     if manifest.url != expected_url {
         return Err("Update manifest points to an unexpected download URL.".into());
     }
-    if manifest.sha256.len() != 64 || !manifest.sha256.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+    if manifest.sha256.len() != 64 || !manifest.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
+    {
         return Err("Update manifest contains an invalid SHA-256 digest.".into());
     }
     Ok(())
@@ -195,10 +225,20 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), String> {
 
 fn version_tuple(value: &str) -> Option<(u64, u64, u64)> {
     let parts: Vec<_> = value.split('.').collect();
-    if parts.len() != 3 || parts.iter().any(|part| part.is_empty() || (part.len() > 1 && part.starts_with('0')) || !part.bytes().all(|b| b.is_ascii_digit())) {
+    if parts.len() != 3
+        || parts.iter().any(|part| {
+            part.is_empty()
+                || (part.len() > 1 && part.starts_with('0'))
+                || !part.bytes().all(|b| b.is_ascii_digit())
+        })
+    {
         return None;
     }
-    Some((parts[0].parse().ok()?, parts[1].parse().ok()?, parts[2].parse().ok()?))
+    Some((
+        parts[0].parse().ok()?,
+        parts[1].parse().ok()?,
+        parts[2].parse().ok()?,
+    ))
 }
 
 fn is_newer_version(candidate: &str, current: &str) -> bool {
@@ -209,7 +249,10 @@ fn is_newer_version(candidate: &str, current: &str) -> bool {
 }
 
 fn hex_digest(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect()
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 fn friendly_network_error(prefix: &str, error: ureq::Error) -> String {
@@ -217,7 +260,9 @@ fn friendly_network_error(prefix: &str, error: ureq::Error) -> String {
     if raw.contains("502") || raw.contains("503") || raw.contains("504") {
         format!("{prefix}: update server is temporarily unavailable. Please try again later.")
     } else {
-        format!("{prefix}: network connection failed. Check your internet connection and try again.")
+        format!(
+            "{prefix}: network connection failed. Check your internet connection and try again."
+        )
     }
 }
 
