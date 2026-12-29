@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTA VI Save Transfer Manager</title>
+  <meta name="description" content="Portable Windows utility for safe GTA VI story-save transfers between compatible runners.">
+  <style>
+    :root { color-scheme: dark; --bg:#090b1b; --panel:#11152b; --cyan:#72e8ff; --pink:#ff63c3; --orange:#ffb15c; --text:#edf3ff; --muted:#aab5d4; }
+    * { box-sizing:border-box; } body { margin:0; font:16px/1.6 system-ui,Segoe UI,sans-serif; color:var(--text); background:radial-gradient(circle at 20% 0,#24104d 0,transparent 42%),var(--bg); }
+    main { max-width:980px; margin:0 auto; padding:72px 24px; } .eyebrow { color:var(--cyan); letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
+    h1 { font-size:clamp(2.2rem,6vw,4.8rem); line-height:1.05; margin:.4rem 0 1rem; } h1 span { color:var(--pink); } h2 { color:var(--cyan); margin-top:2.4rem; }
+    .lead { color:var(--muted); max-width:720px; font-size:1.15rem; } .actions { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0; }
+    a.button { display:inline-block; padding:11px 17px; border:1px solid var(--cyan); border-radius:8px; color:var(--text); text-decoration:none; background:#14223b; } a.button.primary { background:linear-gradient(90deg,#9b3f9b,#d85e9c); border-color:var(--pink); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; } .card { padding:18px; border:1px solid #3a3973; border-radius:10px; background:rgba(17,21,43,.86); } .card strong { color:var(--orange); display:block; margin-bottom:5px; } footer { color:var(--muted); margin-top:48px; font-size:.9rem; }
+  </style>
+</head>
+<body><main>
+  <div class="eyebrow">Portable Windows utility · v0.1.3</div>
+  <h1>GTA VI <span>Save Transfer Manager</span></h1>
+  <p class="lead">Inspect and transfer validated GTA VI story saves between compatible PC runners without modifying the source folder. The app is portable, local-first, and free from telemetry.</p>
+  <div class="actions"><a class="button primary" href="https://github.com/xHYBH/Gta6-Save-Transfer/releases/latest">Download latest release</a><a class="button" href="https://github.com/xHYBH/Gta6-Save-Transfer">View source on GitHub</a></div>
+  <section><h2>Designed for safe transfers</h2><div class="grid"><div class="card"><strong>Source untouched</strong>The source save folder is read-only during transfer and is never deleted.</div><div class="card"><strong>Backups first</strong>Destination data is backed up with SHA-256 verification before writing.</div><div class="card"><strong>Runner discovery</strong>Detect known paths, scan Windows drives, or choose a custom folder.</div><div class="card"><strong>Portable</strong>Extract the ZIP and run the GUI. No Rust, Python, installer, or side package is required.</div></div></section>
+  <section><h2>Update service</h2><p>The desktop updater uses this permanent GitHub Pages site for its release manifest and downloads signed-by-checksum ZIP assets from GitHub Releases.</p></section>
+  <footer>MIT licensed · No telemetry · No cloud save uploads · <a href="https://github.com/xHYBH/Gta6-Save-Transfer/blob/main/docs/SECURITY.md" style="color:var(--cyan)">Security and privacy details</a></footer>
+</main></body></html>

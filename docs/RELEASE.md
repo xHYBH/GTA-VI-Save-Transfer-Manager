@@ -7,5 +7,6 @@
 5. Run `unzip -t` against the final ZIP.
 6. Inspect the executable as PE32+ GUI x86-64.
 7. Publish a Git tag such as `v0.1.4` to trigger `.github/workflows/windows-release.yml`.
-8. Replace the temporary update URL in `src/update.rs` with the stable GitHub Releases manifest before enabling production updates.
-9. Record the SHA-256 checksum in the release notes.
+8. Update `docs/update-manifest.json` with the new release version, asset URL, and SHA-256 checksum.
+9. Deploy GitHub Pages, then publish the matching Git tag and Release asset.
+10. Record the SHA-256 checksum in the release notes.

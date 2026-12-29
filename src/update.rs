@@ -11,7 +11,7 @@ use std::{
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const UPDATE_MANIFEST_URL: Option<&str> =
-    Some("https://8766-i39pslkkveef1y3na9sun-e892413e.sg1.manus.computer/update-manifest.json");
+    Some("https://xhybh.github.io/Gta6-Save-Transfer/update-manifest.json");
 static UPDATE_STARTED: AtomicBool = AtomicBool::new(false);
 
 #[derive(serde::Deserialize)]

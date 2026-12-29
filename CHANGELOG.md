@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Replaced the temporary Sandbox update endpoint with a permanent GitHub Pages manifest.
+- Added a public project landing page and documented release download path.
+- Added a GitHub Pages deployment workflow.
+
 ## 0.1.3
 
 - Added a new temporary update channel after the original sandbox endpoint became unavailable.
