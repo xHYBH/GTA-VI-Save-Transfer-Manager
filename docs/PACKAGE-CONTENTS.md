@@ -19,8 +19,10 @@ The expected package includes the Windows x64 executable and the project documen
 | `docs/PATHS.md` | Known runner path candidates and discovery policy. |
 | `docs/PACKAGE-CONTENTS.md` | Package layout documentation. |
 | `docs/RELEASE.md` | Release and publication procedure. |
+| `docs/SUPPLY-CHAIN.md` | Dependency, workflow, SBOM, and signing status. |
 | `docs/SECURITY.md` | Local-data boundaries, update networking, and safety notes. |
 | `docs/TESTING.md` | Automated checks and manual validation still required. |
+| `docs/FAQ.md` | Troubleshooting, including backup restore guidance. |
 | `docs/UPDATES.md` | Self-updater behavior and integrity-check limitations. |
 
 The repository also contains website and maintainer documentation that may not be included in every portable ZIP. Check the actual release archive rather than assuming every repository file is packaged.
