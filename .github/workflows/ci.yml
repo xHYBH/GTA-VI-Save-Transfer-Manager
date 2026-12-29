@@ -46,6 +46,7 @@ jobs:
         run: cargo build --release --locked
 
       - name: Generate CycloneDX SBOM
+        shell: bash
         run: |
           cargo install cargo-cyclonedx --version 0.5.10 --locked
           cargo cyclonedx --format json --all
