@@ -204,7 +204,8 @@ impl App {
     }
 
     fn poll_worker(&mut self) {
-        let result = match self.worker.as_ref().map(Receiver::try_recv) {
+        let poll = self.worker.as_ref().map(|receiver| receiver.try_recv());
+        let result = match poll {
             Some(Ok(result)) => Some(result),
             Some(Err(TryRecvError::Empty)) | None => None,
             Some(Err(TryRecvError::Disconnected)) => {
