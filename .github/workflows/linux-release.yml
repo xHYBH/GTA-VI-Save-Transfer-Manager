@@ -43,6 +43,12 @@ jobs:
       - name: Build release executable
         run: cargo build --release --locked --target x86_64-unknown-linux-gnu
 
+      - name: Generate CycloneDX SBOM
+        run: |
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          cargo cyclonedx --format json --all
+          test -s bom.json
+
       - name: Create portable package
         shell: bash
         run: |
@@ -51,6 +57,7 @@ jobs:
           mkdir -p dist/docs dist/assets
           cp target/x86_64-unknown-linux-gnu/release/gta6-save-transfer dist/GTA-VI-Save-Transfer
           cp README.md LICENSE CHANGELOG.md CONTRIBUTING.md dist/
+          cp bom.json dist/sbom.cdx.json
           cp -r docs/* dist/docs/
           cp assets/gta6-save-transfer-reference.png assets/gta6-save-transfer.ico dist/assets/
           cat > dist/run-gta6-save-transfer.sh <<'EOF'
