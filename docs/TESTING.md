@@ -2,7 +2,7 @@
 
 ## Automated CI
 
-The experimental safety-hardening branch adds a CI workflow that runs on pull requests, pushes to main, and manual dispatch on both Ubuntu and Windows. It checks formatting, unit tests, compilation, and release-mode builds using the locked dependency graph.
+The experimental safety-hardening branch adds a CI workflow that runs on pull requests, pushes to main, and manual dispatch on both Ubuntu and Windows. It checks formatting, unit tests, compilation, and release-mode builds using the locked dependency graph, then generates a CycloneDX JSON SBOM and uploads it as a workflow artifact.
 
 A green build does not prove that a save loads in a game or runner.
 
@@ -33,6 +33,7 @@ These require a real Windows machine and representative runner builds:
 - Source byte equality before and after transfer.
 - Rejection of identical, nested, malformed, and mismatched source/destination roots.
 - Destination backup creation, manifest verification, and restore.
+- Reject restoring a backup created for the other runner type.
 - Restore rollback after simulated write/rename failure.
 - Existing destination slot/version handling.
 - Interrupted staging and low disk space.
