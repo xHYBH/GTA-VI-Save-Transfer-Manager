@@ -1,4 +1,29 @@
-# GTA VI Save Transfer Manager
+<p align="center">
+  <!-- Add your uploaded application icon here when ready:
+  <img src="assets/application-icon.png" width="100" alt="Application Icon">
+  -->
+</p>
+
+<h1 align="center">GTA VI Save Transfer Manager</h1>
+
+<p align="center">
+  A portable save management utility for Windows.
+</p>
+
+<p align="center">
+  <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue" alt="Platform: Windows 10/11">
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Built%20with-Rust-orange" alt="Built with Rust">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT">
+  </a>
+  <a href="https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest">
+    <img src="https://img.shields.io/github/v/release/xHYBH/GTA-VI-Save-Transfer-Manager?display_name=tag" alt="Latest release">
+  </a>
+</p>
 
 **GTA VI Save Transfer Manager** is an unofficial, portable Windows utility for inspecting and transferring GTA VI story-save data between compatible PC runners.
 
@@ -8,10 +33,8 @@ Built with **Rust** and **egui**, the application is designed around three safet
 
 ## Download
 
-[![Latest release](https://img.shields.io/github/v/release/xHYBH/GTA-VI-Save-Transfer-Manager?display_name=tag)](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)
-[![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange)](https://www.rust-lang.org/)
+**[Download the latest Windows x64 release](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)**
+
 
 **[Download the latest Windows x64 release](https://github.com/xHYBH/GTA-VI-Save-Transfer-Manager/releases/latest)**
 
