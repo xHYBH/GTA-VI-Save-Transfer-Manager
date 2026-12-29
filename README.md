@@ -6,7 +6,7 @@ The application is built with Rust and egui. It is designed around three rules: 
 
 ## Current release
 
-- Version: `0.1.4`
+- Version: `0.1.8`
 - Platform: Windows 10/11, 64-bit
 - Distribution: portable ZIP
 - UI: English, neon Vice City-inspired theme
@@ -69,6 +69,9 @@ GTA-VI-Save-Transfer-Windows-x64/
 ├── CONTRIBUTING.md
 ├── version.json
 ├── checksums.txt
+├── assets/
+│   ├── gta6-save-transfer.ico
+│   └── gta6-save-transfer-reference.png
 └── docs/
     ├── PATHS.md
     ├── PACKAGE-CONTENTS.md

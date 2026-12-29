@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.8
+
+- Added the GTA VI reference artwork as the application identity and bundled asset.
+- Embedded the custom multi-size icon directly into the Windows executable resources.
+- Applied the local Vice City-inspired purple, magenta, electric-blue, and sunset-orange theme.
+- Added the `image` and Windows resource build dependencies required by the new identity design.
+- Kept the English-only interface and preserved save names, filenames, paths, and game data unchanged.
+
 ## 0.1.7
 
 - Removed the in-app localization system and restored the reviewed English-only interface.

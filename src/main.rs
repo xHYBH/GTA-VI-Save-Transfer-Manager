@@ -20,6 +20,7 @@ struct App {
     status: String,
     status_ok: bool,
     fonts_loaded: bool,
+    logo_texture: Option<egui::TextureHandle>,
     show_manual: bool,
     show_autosave: bool,
 }
@@ -35,6 +36,7 @@ impl Default for App {
             status: "Ready. Detect both emulator paths to begin.".into(),
             status_ok: true,
             fonts_loaded: false,
+            logo_texture: None,
             show_manual: true,
             show_autosave: true,
         }
@@ -157,10 +159,27 @@ impl eframe::App for App {
             load_windows_font(ctx);
             self.fonts_loaded = true;
         }
+        if self.logo_texture.is_none() {
+            if let Ok(image) = image::load_from_memory(include_bytes!(
+                "../assets/gta6-save-transfer-reference.png"
+            )) {
+                let image = image.to_rgba8();
+                let size = [image.width() as usize, image.height() as usize];
+                self.logo_texture = Some(ctx.load_texture(
+                    "gta6-save-transfer-reference",
+                    egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw()),
+                    egui::TextureOptions::LINEAR,
+                ));
+            }
+        }
         apply_theme(ctx);
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(12.0);
             ui.horizontal(|ui| {
+                if let Some(texture) = &self.logo_texture {
+                    ui.add(egui::Image::from_texture(texture).fit_to_exact_size(Vec2::splat(104.0)));
+                }
+                ui.add_space(14.0);
                 ui.heading(RichText::new("GTA VI SAVE TRANSFER").strong().size(24.0));
                 ui.add_space(12.0);
                 ui.label(RichText::new("Offline • Safe • Byte-preserving").color(Color32::from_rgb(135, 150, 170)));
@@ -378,19 +397,19 @@ fn stat_card(ui: &mut egui::Ui, label: &str, value: String, color: Color32) {
 
 fn apply_theme(ctx: &egui::Context) {
     let mut visuals = egui::Visuals::dark();
-    // Neon Vice City palette: deep midnight blue, hot pink, cyan and sunset orange.
-    visuals.window_fill = Color32::from_rgb(13, 16, 32);
-    visuals.panel_fill = Color32::from_rgb(13, 16, 32);
-    visuals.extreme_bg_color = Color32::from_rgb(7, 9, 20);
-    visuals.faint_bg_color = Color32::from_rgb(18, 17, 40);
-    visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(23, 24, 52);
-    visuals.widgets.inactive.bg_fill = Color32::from_rgb(39, 31, 70);
-    visuals.widgets.hovered.bg_fill = Color32::from_rgb(91, 39, 91);
-    visuals.widgets.active.bg_fill = Color32::from_rgb(216, 63, 131);
-    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(72, 53, 105));
-    visuals.selection.bg_fill = Color32::from_rgb(216, 63, 131);
-    visuals.selection.stroke = Stroke::new(1.0_f32, Color32::from_rgb(255, 179, 91));
-    visuals.override_text_color = Some(Color32::from_rgb(248, 235, 255));
+    // Reference-inspired palette: midnight violet, restrained magenta, electric blue, sunset orange.
+    visuals.window_fill = Color32::from_rgb(12, 13, 35);
+    visuals.panel_fill = Color32::from_rgb(15, 16, 43);
+    visuals.extreme_bg_color = Color32::from_rgb(7, 8, 24);
+    visuals.faint_bg_color = Color32::from_rgb(28, 19, 57);
+    visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(27, 23, 58);
+    visuals.widgets.inactive.bg_fill = Color32::from_rgb(44, 27, 78);
+    visuals.widgets.hovered.bg_fill = Color32::from_rgb(64, 34, 94);
+    visuals.widgets.active.bg_fill = Color32::from_rgb(112, 44, 145);
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(76, 58, 122));
+    visuals.selection.bg_fill = Color32::from_rgb(48, 93, 177);
+    visuals.selection.stroke = Stroke::new(1.0_f32, Color32::from_rgb(255, 142, 194));
+    visuals.override_text_color = Some(Color32::from_rgb(246, 239, 255));
     ctx.set_visuals(visuals);
 }
 
@@ -429,11 +448,17 @@ fn main() -> eframe::Result {
         let _ = update::apply_from_args(&args);
         return Ok(());
     }
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("GTA VI SAVE TRANSFER")
+        .with_inner_size([1200.0, 760.0])
+        .with_min_inner_size([900.0, 620.0]);
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!(
+        "../assets/gta6-save-transfer-reference.png"
+    )) {
+        viewport = viewport.with_icon(icon);
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("GTA VI SAVE TRANSFER")
-            .with_inner_size([1200.0, 760.0])
-            .with_min_inner_size([900.0, 620.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(

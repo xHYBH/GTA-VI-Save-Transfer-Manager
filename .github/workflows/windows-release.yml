@@ -37,6 +37,7 @@ jobs:
           Copy-Item CHANGELOG.md dist\CHANGELOG.md
           Copy-Item CONTRIBUTING.md dist\CONTRIBUTING.md
           Copy-Item version.json dist\version.json
+          Copy-Item assets dist\assets -Recurse
           Copy-Item docs dist\docs -Recurse
           Get-ChildItem dist -File -Recurse | Where-Object { $_.Name -ne 'checksums.txt' } | Sort-Object FullName | ForEach-Object {
             $relative = $_.FullName.Substring((Resolve-Path dist).Path.Length + 1).Replace('\', '/')
