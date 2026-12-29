@@ -1,6 +1,6 @@
 # Updates
 
-**Experimental preview builds:** the production update manifest is disabled in this branch. Preview builds will not silently replace themselves with a published stable release. Obtain experimental code only from the draft pull request branch.
+**Experimental preview builds:** the CI preview binary is compiled with the experimental-preview Cargo feature, which disables the production update manifest. To build the preview locally, use `cargo build --release --features experimental-preview`. Builds using the default feature set retain the stable updater behavior. Obtain experimental code only from the draft pull request branch.
 
 The optional Check for Updates action currently applies to the Windows x64 build only. Linux users should obtain updates from the separate Linux GitHub Release.
 
