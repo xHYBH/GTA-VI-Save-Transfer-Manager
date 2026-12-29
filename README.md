@@ -29,6 +29,10 @@
 
 Built with **Rust** and **egui**, the application is designed around three safety principles: preserve the source, back up the destination before writing, and let the user choose exactly which detected saves to transfer.
 
+<p align="center">
+  <img width="1198" height="672" alt="GTA VI Save Transfer Manager" src="https://github.com/user-attachments/assets/efef41ec-8bb3-4962-8a17-20d5895e3e5b" />
+</p>
+
 > **Important:** A structurally recognized save is not a guarantee that every runner or game build will load it successfully. In-game compatibility must be tested with the specific runner and version.
 
 ## Download
