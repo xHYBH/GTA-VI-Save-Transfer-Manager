@@ -10,7 +10,7 @@
 - Bound all-drive discovery by a directory-count and time budget; require manual choice when multiple paths are detected.
 - Surface when a valid older save version was selected after newer versions failed structural checks.
 - Harden the Windows updater with numeric version comparison, exact release URL validation, download size limits, safe ZIP entry selection, and rollback.
-- Add cross-platform CI, Dependabot, least-privilege release workflow permissions, and pinned core Actions.
+- Add cross-platform CI, Dependabot, least-privilege release workflow permissions, pinned core Actions, and CycloneDX SBOM generation for platform archives.
 
 This is an experimental preview. No release version or update manifest is changed by this branch.
 
