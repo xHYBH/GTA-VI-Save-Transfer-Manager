@@ -7,7 +7,7 @@
 - Core GitHub Actions used for checkout and artifact upload are pinned to commit SHAs.
 - Dependabot checks Cargo dependencies and GitHub Actions weekly.
 - Release workflows run formatting, tests, and compilation checks before packaging.
-- Release workflows generate a CycloneDX JSON SBOM using cargo-cyclonedx 0.5.10 and include it in each platform's portable archive as sbom.cdx.json.
+- Release workflows generate a CycloneDX JSON SBOM using cargo-cyclonedx 0.5.10 include it in each platform's portable archive as sbom.cdx.json, and attach it as a separate GitHub Release asset.
 
 ## Not yet implemented
 
