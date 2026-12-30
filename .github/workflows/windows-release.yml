@@ -39,14 +39,14 @@ jobs:
           Copy-Item version.json dist\version.json
           Copy-Item assets dist\assets -Recurse
           Copy-Item docs dist\docs -Recurse
-          Get-ChildItem dist -File -Recurse | Where-Object { $_.Name -ne 'checksums.txt' } | Sort-Object FullName | ForEach-Object {
+          Get-ChildItem dist -File -Recurse | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object FullName | ForEach-Object {
             $relative = $_.FullName.Substring((Resolve-Path dist).Path.Length + 1).Replace('\', '/')
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $relative"
-          } | Set-Content dist\checksums.txt
+          } | Set-Content dist\SHA256SUMS.txt
           Compress-Archive -Path dist\* -DestinationPath GTA-VI-Save-Transfer-Windows-x64.zip
           $zipHash = (Get-FileHash GTA-VI-Save-Transfer-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$zipHash  GTA-VI-Save-Transfer-Windows-x64.zip" | Set-Content checksums.txt
+          "$zipHash  GTA-VI-Save-Transfer-Windows-x64.zip" | Set-Content SHA256SUMS.txt
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -60,7 +60,7 @@ jobs:
         with:
           files: |
             GTA-VI-Save-Transfer-Windows-x64.zip
-            checksums.txt
+            SHA256SUMS.txt
           generate_release_notes: true
 
       - name: Update permanent update manifest
