@@ -45,6 +45,8 @@ jobs:
             "$hash  $relative"
           } | Set-Content dist\checksums.txt
           Compress-Archive -Path dist\* -DestinationPath GTA-VI-Save-Transfer-Windows-x64.zip
+          $zipHash = (Get-FileHash GTA-VI-Save-Transfer-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$zipHash  GTA-VI-Save-Transfer-Windows-x64.zip" | Set-Content checksums.txt
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -56,7 +58,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: GTA-VI-Save-Transfer-Windows-x64.zip
+          files: |
+            GTA-VI-Save-Transfer-Windows-x64.zip
+            checksums.txt
           generate_release_notes: true
 
       - name: Update permanent update manifest
