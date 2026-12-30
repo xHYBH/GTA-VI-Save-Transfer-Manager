@@ -2,13 +2,14 @@
 
 ## Automated checks completed
 
-The current source test suite contains five passing tests covering:
+The current source test suite contains six passing tests covering:
 
 - Rejection of truncated ASAV input.
 - Rejection of an incorrect magic value.
 - Story progress extraction from ASAV list bits.
 - FNV-1a empty-input basis behavior.
 - Lowercase hashed slot-folder naming.
+- Complete save-version copying, including nested files, without rebuilding save files.
 
 The release process also verifies Rust formatting, `cargo check`, Windows cross-compilation, PE GUI type, ZIP integrity, and the generated SHA-256 checksum file.
 

@@ -58,7 +58,7 @@ The portable Windows build does not require a separate Rust or Python installati
 
 | Item | Current information |
 |---|---|
-| Application version | `0.1.8` |
+| Application version | `0.1.9` |
 | Supported release platform | Windows 10/11, 64-bit |
 | Package | Portable ZIP |
 | Interface language | English |
@@ -80,6 +80,7 @@ The portable Windows build does not require a separate Rust or Python installati
 - User-controlled selection of individual, multiple, all, or no saves.
 - Destination backup creation with a SHA-256 manifest before transfer.
 - Staged writes to the destination; the source is not edited or deleted by the transfer workflow.
+- Complete save-version copying preserves `0`, `1`, `manifest`, and additional files byte-for-byte, with verification before installation.
 - Optional update checking through the project's GitHub Pages manifest.
 
 ## Basic workflow

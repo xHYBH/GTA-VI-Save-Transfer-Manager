@@ -10,6 +10,12 @@ All notable project changes are documented here. This changelog tracks the appli
 - Added GitHub issue forms and a pull request template.
 - Reserved screenshot locations for maintainer-provided application images; no screenshots were fabricated.
 
+## 0.1.9
+
+- Fixed save-transfer corruption by copying the complete original save-version directory byte-for-byte, including `0`, `1`, `manifest`, and additional files.
+- Added post-copy verification to ensure the copied `0` file matches the scanned source data before installation.
+- Added a regression test covering complete save-version copying and nested files.
+
 ## 0.1.8
 
 - Added the GTA VI reference artwork as the application identity and bundled asset.
