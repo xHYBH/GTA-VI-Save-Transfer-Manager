@@ -26,13 +26,18 @@ pub fn transfer(entries: &[SaveEntry], destination: &Path, emulator: &str) -> Re
     let result = (|| {
         for e in selected {
             let slot = destination.join(crate::hash::slot_folder(&e.name));
-            fs::create_dir_all(&slot)?;
             let next = next_version(&slot);
-            let v = staging.join(&e.name).join(format!("v{next}"));
-            fs::create_dir_all(&v)?;
-            fs::write(v.join("0"), &e.data)?;
-            fs::write(v.join("1"), build_header(&e.data))?;
-            fs::write(v.join("manifest"), build_manifest(&e.name))?;
+            let staged_slot = staging.join(crate::hash::slot_folder(&e.name));
+            let v = staged_slot.join(format!("v{next}"));
+            copy_version_tree(&e.folder, &v)?;
+            let copied_data = fs::read(v.join("0"))?;
+            if copied_data != e.data {
+                return Err(AppError::User(format!(
+                    "Transfer verification failed for {}: source data changed during copy",
+                    e.name
+                )));
+            }
+            fs::create_dir_all(&slot)?;
             let final_v = slot.join(format!("v{next}"));
             fs::rename(&v, final_v)?;
         }
@@ -41,6 +46,34 @@ pub fn transfer(entries: &[SaveEntry], destination: &Path, emulator: &str) -> Re
     let _ = fs::remove_dir_all(&staging);
     result.map(|_| destination.to_path_buf())
 }
+
+fn copy_version_tree(source: &Path, destination: &Path) -> Result<()> {
+    if !source.is_dir() {
+        return Err(AppError::User(format!(
+            "Save version folder not found: {}",
+            source.display()
+        )));
+    }
+    fs::create_dir_all(destination)?;
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let source_path = entry.path();
+        let destination_path = destination.join(entry.file_name());
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
+            copy_version_tree(&source_path, &destination_path)?;
+        } else if file_type.is_file() {
+            fs::copy(&source_path, &destination_path)?;
+        } else {
+            return Err(AppError::User(format!(
+                "Unsupported item in save version folder: {}",
+                source_path.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn next_version(slot: &Path) -> u64 {
     fs::read_dir(slot)
         .ok()
@@ -57,34 +90,37 @@ fn next_version(slot: &Path) -> u64 {
         .unwrap_or(0)
         + 1
 }
-fn build_manifest(n: &str) -> Vec<u8> {
-    let mut o = Vec::new();
-    for s in [n, n, "Save Game Data", "Save Game Header"] {
-        o.extend_from_slice(&(s.len() as u32).to_le_bytes());
-        o.extend_from_slice(s.as_bytes());
+
+#[cfg(test)]
+mod tests {
+    use super::copy_version_tree;
+    use std::{fs, path::PathBuf, time::SystemTime};
+
+    #[test]
+    fn copies_the_complete_save_version_without_rebuilding_files() {
+        let unique = SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("gta6-transfer-test-{unique}"));
+        let source = root.join("source/v1");
+        let destination = root.join("destination/v2");
+        fs::create_dir_all(source.join("metadata")).unwrap();
+        fs::write(source.join("0"), b"original encrypted save bytes").unwrap();
+        fs::write(source.join("1"), b"original header bytes").unwrap();
+        fs::write(source.join("manifest"), b"original manifest bytes").unwrap();
+        fs::write(source.join("metadata/extra"), b"original extra bytes").unwrap();
+
+        copy_version_tree(&source, &destination).unwrap();
+
+        let relative_files = ["0", "1", "manifest", "metadata/extra"];
+        for relative in relative_files {
+            assert_eq!(
+                fs::read(source.join(relative)).unwrap(),
+                fs::read(destination.join(relative)).unwrap(),
+                "file {relative} was not copied byte-for-byte"
+            );
+        }
+        let _ = fs::remove_dir_all(PathBuf::from(root));
     }
-    o
-}
-fn build_header(f0: &[u8]) -> Vec<u8> {
-    let mut f = vec![0; 0x128];
-    f[0..4].copy_from_slice(&6u32.to_le_bytes());
-    f[4..8].copy_from_slice(&(f0.len() as u32).to_le_bytes());
-    f[0x10..0x18].copy_from_slice(&f0[0x20..0x28]);
-    f[0x18..0x1c].copy_from_slice(&f0[0x154..0x158]);
-    f[0x1c..0x20].copy_from_slice(&f0[0x18..0x1c]);
-    f[0x20..0x24].copy_from_slice(&f0[0x1c..0x20]);
-    f[0x24..0x124].copy_from_slice(&f0[0x28..0x128]);
-    let mut h = 0;
-    for (a, b) in [
-        (0x10, 0x18),
-        (0x24, 0x124),
-        (0x18, 0x1c),
-        (0x1c, 0x20),
-        (0x20, 0x24),
-        (8, 0xc),
-    ] {
-        h = crate::hash::joaat_signed(&f[a..b], h)
-    }
-    f[0xc..0x10].copy_from_slice(&h.to_le_bytes());
-    f
 }

@@ -1,6 +1,6 @@
 {
   "name": "GTA VI Save Transfer Manager",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "channel": "github-pages",
   "platform": "windows-x64",
   "update_mode": "manifest-and-sha256",
