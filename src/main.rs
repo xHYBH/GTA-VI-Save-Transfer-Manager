@@ -461,10 +461,10 @@ fn apply_theme(ctx: &egui::Context) {
     ctx.style_mut(|style| {
         style.spacing.item_spacing = Vec2::new(8.0, 7.0);
         style.spacing.button_padding = Vec2::new(10.0, 6.0);
-        style.visuals.widgets.noninteractive.rounding = egui::Rounding::same(7);
-        style.visuals.widgets.inactive.rounding = egui::Rounding::same(7);
-        style.visuals.widgets.hovered.rounding = egui::Rounding::same(7);
-        style.visuals.widgets.active.rounding = egui::Rounding::same(7);
+        style.visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(7);
+        style.visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(7);
+        style.visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(7);
+        style.visuals.widgets.active.corner_radius = egui::CornerRadius::same(7);
     });
 }
 
