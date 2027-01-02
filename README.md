@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/gta6-save-transfer-reference.png" width="140" alt="GTA VI Save Transfer Manager icon">
-</p>
+<img width="1728" height="576" alt="GTA VI Save Transfer" src="https://github.com/user-attachments/assets/a3000813-ed99-4658-804e-dac82dd6c63f" />
 
 <h1 align="center">GTA VI Save Transfer Manager</h1>
 
