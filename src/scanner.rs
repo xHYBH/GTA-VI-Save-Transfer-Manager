@@ -46,6 +46,9 @@ pub enum Emulator {
     CnfLarpCommunity,
     CnfLarpAmd,
     CnfLarp,
+    WingVIn,
+    Shadder,
+    KytyPs5,
 }
 impl Emulator {
     pub fn name(self) -> &'static str {
@@ -82,6 +85,9 @@ impl Emulator {
             Self::CnfLarpCommunity => "CNF-Larp-Community",
             Self::CnfLarpAmd => "CNF-Larp-AMD",
             Self::CnfLarp => "CNF-Larp",
+            Self::WingVIn => "WingVIn",
+            Self::Shadder => "SHADDER",
+            Self::KytyPs5 => "KytyPS5",
         }
     }
 }
@@ -155,19 +161,54 @@ pub fn candidates(e: Emulator) -> Vec<PathBuf> {
             if let Some(p) = env::var_os("TEQUILA_DATA_DIR") {
                 add(PathBuf::from(p));
             }
+            if let Some(p) = env::var_os("QUILA_DATA_DIR") {
+                add(PathBuf::from(p));
+            }
             for parent in portable_parents() {
                 add(parent.join("TEQUILA/runner/data"));
                 add(parent.join("tequila/runner/data"));
+                add(parent.join("Quila/runner/data"));
+                add(parent.join("quila/runner/data"));
             }
             add(PathBuf::from(r"C:\Games\TEQUILA\runner\data"));
             add(PathBuf::from(r"D:\Games\TEQUILA\runner\data"));
+            add(PathBuf::from(r"C:\Games\QUILA\runner\data"));
+            add(PathBuf::from(r"D:\Games\QUILA\runner\data"));
             if let Some(p) = env::var_os("LOCALAPPDATA") {
-                add(PathBuf::from(p).join("tequila/data"));
+                let root = PathBuf::from(p);
+                add(root.join("tequila/data"));
+                add(root.join("app.tequila.launcher/data"));
+                add(root.join("app.quila.launcher/data"));
+                add(root.join("quila-launcher/data"));
             }
             for root in local_appdata_roots() {
                 add(root.join("tequila/data"));
                 add(root.join("TEQUILA/data"));
                 add(root.join("TEQUILA/runner/data"));
+                add(root.join("app.tequila.launcher/data"));
+                add(root.join("app.quila.launcher/data"));
+                add(root.join("quila-launcher/data"));
+            }
+        }
+        Emulator::WingVIn => {
+            for parent in portable_parents() {
+                add(parent.join("WingVIn/saves"));
+                add(parent.join("wingvin/saves"));
+                add(parent.join("saves"));
+            }
+        }
+        Emulator::Shadder => {
+            for parent in portable_parents() {
+                add(parent.join("SHADDER/data"));
+                add(parent.join("shadder/data"));
+                add(parent.join("data"));
+            }
+        }
+        Emulator::KytyPs5 => {
+            for parent in portable_parents() {
+                add(parent.join("KytyPS5/_SaveData"));
+                add(parent.join("kyty/_SaveData"));
+                add(parent.join("_SaveData"));
             }
         }
         other => {
@@ -222,7 +263,10 @@ fn known_local_appdata_paths(e: Emulator) -> Vec<PathBuf> {
         | Emulator::LarpMoreBetter
         | Emulator::Vcrr
         | Emulator::Tequila
-        | Emulator::Vodka => &[],
+        | Emulator::Vodka
+        | Emulator::WingVIn
+        | Emulator::Shadder
+        | Emulator::KytyPs5 => &[],
     };
     roots
         .into_iter()
@@ -233,6 +277,9 @@ fn known_local_appdata_paths(e: Emulator) -> Vec<PathBuf> {
 fn local_appdata_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
     if let Some(path) = env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+        roots.push(path);
+    }
+    if let Some(path) = env::var_os("APPDATA").map(PathBuf::from) {
         roots.push(path);
     }
     #[cfg(not(target_os = "windows"))]
@@ -385,7 +432,7 @@ fn collect_data_dirs(
         ) {
             continue;
         }
-        if name == "data" && seen.insert(path.clone()) {
+        if matches!(name.as_str(), "data" | "saves" | "_savedata") && seen.insert(path.clone()) {
             output.push(path.clone());
         }
         if matches!(

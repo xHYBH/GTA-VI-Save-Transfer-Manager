@@ -13,7 +13,7 @@ The names below are path-discovery hints used by the application. They are not a
 | Runner / family | Known candidate pattern |
 |---|---|
 | VODKA | `%APPDATA%\\app.skuza.vodka\\data`, launcher `paths.dataDir`, `%LOCALAPPDATA%\\larp\\data`, portable `vodka\\data` |
-| TEQUILA | `<installation>\\TEQUILA\\runner\\data`, `<installation>\\tequila\\runner\\data`, `%LOCALAPPDATA%\\tequila\\data` |
+| TEQUILA / Quila Launcher | `<installation>\\TEQUILA\\runner\\data`, `<installation>\\tequila\\runner\\data`, `%APPDATA%\\app.tequila.launcher\\data`, `%APPDATA%\\app.quila.launcher\\data`, `%APPDATA%\\quila-launcher\\data`, and matching `%LOCALAPPDATA%` candidates |
 | Victory / VIctory-xmem / victory-rx580 | `%LOCALAPPDATA%\\victory\\data` |
 | Mandy | `%LOCALAPPDATA%\\Leonida\\d3d12\\data` |
 | Vodka Continued | VODKA locations and selected portable `data` folders |
@@ -33,6 +33,9 @@ The names below are path-discovery hints used by the application. They are not a
 | coroq | `%LOCALAPPDATA%\\Coroq\\data` |
 | CNF-Larp variants | `%LOCALAPPDATA%\\CNF-Larp-Community\\data`, `CNF-Larp-AMD\\data`, `CNF-Larp\\data` |
 | yotikz / clancy-larp / larp-more-better / vcrr / Palmline | Portable `data` folders plus known local candidates where available |
+| WingVIn | `WingVIn\\saves` next to the launcher, `wingvin\\saves`, or a portable `saves` folder |
+| SHADDER | `SHADDER\\data`, `shadder\\data`, or a portable `data` folder next to the launcher |
+| KytyPS5 | `KytyPS5\\_SaveData`, `kyty\\_SaveData`, or a portable `_SaveData` folder next to the emulator |
 
 ## What the scanner confirms
 

@@ -19,6 +19,10 @@ struct App {
     entries: Vec<SaveEntry>,
     status: String,
     status_ok: bool,
+    transfer_status: String,
+    transfer_status_ok: bool,
+    update_status: String,
+    update_status_ok: bool,
     fonts_loaded: bool,
     logo_texture: Option<egui::TextureHandle>,
     show_manual: bool,
@@ -35,6 +39,13 @@ impl Default for App {
             entries: Vec::new(),
             status: "Ready. Detect both emulator paths to begin.".into(),
             status_ok: true,
+            transfer_status: "No transfer has been performed yet.".into(),
+            transfer_status_ok: true,
+            update_status: format!(
+                "Current version: v{} — Update check not run yet.",
+                update::CURRENT_VERSION
+            ),
+            update_status_ok: true,
             fonts_loaded: false,
             logo_texture: None,
             show_manual: true,
@@ -47,6 +58,16 @@ impl App {
     fn set_status(&mut self, message: impl Into<String>, ok: bool) {
         self.status = message.into();
         self.status_ok = ok;
+    }
+
+    fn set_transfer_status(&mut self, message: impl Into<String>, ok: bool) {
+        self.transfer_status = message.into();
+        self.transfer_status_ok = ok;
+    }
+
+    fn set_update_status(&mut self, message: impl Into<String>, ok: bool) {
+        self.update_status = message.into();
+        self.update_status_ok = ok;
     }
 
     fn detect_source(&mut self) {
@@ -115,11 +136,16 @@ impl App {
 
     fn transfer(&mut self) {
         if self.from == self.to {
+            self.set_transfer_status(
+                "Transfer failed: source and destination must be different.",
+                false,
+            );
             self.set_status("Source and destination emulators must be different.", false);
             return;
         }
         let selected = self.entries.iter().filter(|e| e.selected).count();
         if selected == 0 {
+            self.set_transfer_status("Transfer failed: select at least one save first.", false);
             self.set_status("Select at least one save before transferring.", false);
             return;
         }
@@ -137,18 +163,50 @@ impl App {
             ),
             Err(error) => self.set_status(error.to_string(), false),
         }
+        if self.status_ok {
+            self.set_transfer_status(
+                format!(
+                    "Transfer successful: {} save(s) copied after destination backup.",
+                    selected
+                ),
+                true,
+            );
+        } else {
+            self.set_transfer_status(format!("Transfer failed: {}", self.status), false);
+        }
     }
 
     fn check_update(&mut self) {
+        self.set_update_status(
+            format!(
+                "Current version: v{} — Checking for updates...",
+                update::CURRENT_VERSION
+            ),
+            true,
+        );
         self.set_status("Checking for updates...", true);
         match update::check_and_download() {
             Ok(message) => {
+                self.set_update_status(
+                    format!(
+                        "Current version: v{} — {}",
+                        update::CURRENT_VERSION,
+                        message
+                    ),
+                    true,
+                );
                 self.set_status(message, true);
                 if update::was_update_started() {
                     std::process::exit(0);
                 }
             }
-            Err(error) => self.set_status(error, false),
+            Err(error) => {
+                self.set_update_status(
+                    format!("Current version: v{} — {}", update::CURRENT_VERSION, error),
+                    false,
+                );
+                self.set_status(error, false);
+            }
         }
     }
 }
@@ -174,167 +232,194 @@ impl eframe::App for App {
         }
         apply_theme(ctx);
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.add_space(12.0);
+            ui.add_space(14.0);
             ui.horizontal(|ui| {
                 if let Some(texture) = &self.logo_texture {
-                    ui.add(egui::Image::from_texture(texture).fit_to_exact_size(Vec2::splat(104.0)));
-                }
-                ui.add_space(14.0);
-                ui.heading(RichText::new("GTA VI SAVE TRANSFER").strong().size(24.0));
-                ui.add_space(12.0);
-                ui.label(RichText::new("Offline • Safe • Byte-preserving").color(Color32::from_rgb(135, 150, 170)));
-            });
-            ui.label(RichText::new("Transfer story saves between compatible PC emulators").color(Color32::from_rgb(160, 170, 185)));
-            ui.add_space(12.0);
-
-            ui.group(|ui| {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("TRANSFER SETUP").strong().color(Color32::from_rgb(120, 190, 255)));
+                    ui.add(egui::Image::from_texture(texture).fit_to_exact_size(Vec2::splat(72.0)));
                     ui.add_space(12.0);
-                    ui.label("Choose the emulator to read from and the emulator to write to.");
-                    if ui.button("Swap Source / Destination").clicked() {
-                        std::mem::swap(&mut self.from, &mut self.to);
-                        std::mem::swap(&mut self.src, &mut self.dst);
-                    }
-                    if ui.button("Detect Both Paths").clicked() { self.detect_both(); }
-                    if ui.button("Scan All Drives").clicked() { self.detect_both(); }
-                    if ui
-                        .add_sized(Vec2::new(145.0, 24.0), egui::Button::new("Check for Updates"))
-                        .clicked()
-                    {
+                }
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("GTA VI SAVE TRANSFER").size(25.0).strong().color(Color32::from_rgb(248, 242, 255)));
+                    ui.label(RichText::new("Portable save manager  /  Windows x64").size(13.0).color(Color32::from_rgb(166, 173, 198)));
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add_sized(Vec2::new(150.0, 34.0), egui::Button::new(RichText::new("Check for updates").size(13.0))).clicked() {
                         self.check_update();
                     }
                 });
             });
-            ui.add_space(10.0);
+            ui.add_space(12.0);
+            ui.separator();
+            ui.add_space(12.0);
 
-            ui.group(|ui| {
-                ui.label(RichText::new("SAVE LOCATIONS").strong().size(16.0).color(Color32::from_rgb(120, 190, 255)));
-                ui.label(RichText::new("The source is read only. The destination is where the selected saves will be copied.").small().color(Color32::from_rgb(155, 165, 180)));
-                ui.add_space(8.0);
+            egui::ScrollArea::vertical()
+                .id_salt("main-content-scroll")
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    egui::Frame::group(ui.style()).inner_margin(14.0).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("TRANSFER WORKSPACE").size(12.0).strong().color(Color32::from_rgb(255, 143, 196)));
+                    ui.add_space(8.0);
+                    ui.label(RichText::new("Choose a source, choose a destination, then review before copying.").small().color(Color32::from_rgb(164, 174, 196)));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button("Swap source / destination").clicked() {
+                            std::mem::swap(&mut self.from, &mut self.to);
+                            std::mem::swap(&mut self.src, &mut self.dst);
+                        }
+                        if ui.button("Scan all drives").clicked() { self.detect_both(); }
+                    });
+                });
+                ui.add_space(12.0);
                 ui.columns(2, |columns| {
-                    let source_clicked = path_card(&mut columns[0], "1. READ FROM", "SOURCE SAVE FOLDER", &mut self.from, &mut self.src, true);
-                    let destination_clicked = path_card(&mut columns[1], "2. WRITE TO", "DESTINATION SAVE FOLDER", &mut self.to, &mut self.dst, true);
+                    let source_clicked = path_card(&mut columns[0], "01", "READ FROM", "Source save folder", &mut self.from, &mut self.src);
+                    let destination_clicked = path_card(&mut columns[1], "02", "WRITE TO", "Destination save folder", &mut self.to, &mut self.dst);
                     if source_clicked { self.detect_source(); }
                     if destination_clicked { self.detect_destination(); }
                 });
-            });
-            ui.add_space(10.0);
-
-            ui.horizontal(|ui| {
-                if ui.add_sized(Vec2::new(120.0, 30.0), egui::Button::new("Scan Saves")).clicked() { self.scan(); }
-                if ui.button("Select All").clicked() { for entry in &mut self.entries { entry.selected = true; } }
-                if ui.button("Clear Selection").clicked() { for entry in &mut self.entries { entry.selected = false; } }
-                if ui.add_sized(Vec2::new(145.0, 30.0), egui::Button::new("Transfer Selected")).clicked() { self.transfer(); }
-            });
-            ui.add_space(8.0);
-
-            let selected = self.entries.iter().filter(|e| e.selected).count();
-            let manual = self.entries.iter().filter(|e| e.kind == SaveKind::Manual).count();
-            let autosave = self.entries.iter().filter(|e| e.kind == SaveKind::Autosave).count();
-            ui.horizontal(|ui| {
-                stat_card(ui, "DISCOVERED", self.entries.len().to_string(), Color32::from_rgb(100, 170, 235));
-                stat_card(ui, "SELECTED", selected.to_string(), Color32::from_rgb(115, 205, 165));
-                stat_card(ui, "MANUAL", manual.to_string(), Color32::from_rgb(190, 170, 245));
-                stat_card(ui, "AUTOSAVE", autosave.to_string(), Color32::from_rgb(245, 185, 105));
-            });
-            ui.add_space(8.0);
-
-            ui.group(|ui| {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("SAVE PREVIEW").strong().color(Color32::from_rgb(120, 190, 255)));
-                    ui.add_space(15.0);
-                    ui.checkbox(&mut self.show_manual, "Manual saves");
-                    ui.checkbox(&mut self.show_autosave, "Autosave");
-                });
-                ui.separator();
-                egui::ScrollArea::both().max_height(330.0).show(ui, |ui| {
-                    egui::Grid::new("save_table").striped(true).min_col_width(65.0).show(ui, |ui| {
-                        for header in ["Copy", "Slot", "Type", "Title", "Progress", "Version", "Size", "Modified", "Status"] { ui.label(RichText::new(header).strong()); }
-                        ui.end_row();
-                        for entry in &mut self.entries {
-                            if (entry.kind == SaveKind::Manual && !self.show_manual) || (entry.kind == SaveKind::Autosave && !self.show_autosave) { continue; }
-                            ui.checkbox(&mut entry.selected, "");
-                            ui.label(&entry.name);
-                            ui.label(RichText::new(entry.kind.label()).color(if entry.kind == SaveKind::Autosave { Color32::from_rgb(245, 185, 105) } else { Color32::from_rgb(190, 170, 245) }));
-                            ui.label(&entry.info.title);
-                            ui.label(entry.info.progress.map(|p| format!("{p}%")).unwrap_or_else(|| "Unknown".into()));
-                            ui.label(&entry.version);
-                            ui.label(format!("{} KB", entry.data.len() / 1024));
-                            ui.label(&entry.modified);
-                            ui.label(RichText::new("VALID").color(Color32::from_rgb(115, 205, 165)));
-                            ui.end_row();
-                        }
                     });
+                    ui.add_space(12.0);
+
+                    ui.horizontal(|ui| {
+                        if ui.add_sized(Vec2::new(142.0, 36.0), egui::Button::new(RichText::new("Scan saves").strong())).clicked() { self.scan(); }
+                        if ui.button("Select all").clicked() { for entry in &mut self.entries { entry.selected = true; } }
+                        if ui.button("Clear selection").clicked() { for entry in &mut self.entries { entry.selected = false; } }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.add_sized(Vec2::new(174.0, 36.0), egui::Button::new(RichText::new("Transfer selected").strong().color(Color32::from_rgb(255, 242, 255)))).clicked() { self.transfer(); }
+                        });
+                    });
+                    ui.add_space(12.0);
+
+                    status_strip(ui, "TRANSFER STATUS", &self.transfer_status, self.transfer_status_ok);
+                    ui.add_space(12.0);
+
+                    let selected = self.entries.iter().filter(|e| e.selected).count();
+                    let manual = self.entries.iter().filter(|e| e.kind == SaveKind::Manual).count();
+                    let autosave = self.entries.iter().filter(|e| e.kind == SaveKind::Autosave).count();
+                    ui.horizontal(|ui| {
+                        stat_card(ui, "DISCOVERED", self.entries.len().to_string(), Color32::from_rgb(105, 187, 255));
+                        stat_card(ui, "SELECTED", selected.to_string(), Color32::from_rgb(103, 220, 168));
+                        stat_card(ui, "MANUAL", manual.to_string(), Color32::from_rgb(203, 163, 255));
+                        stat_card(ui, "AUTOSAVE", autosave.to_string(), Color32::from_rgb(255, 190, 105));
+                    });
+                    ui.add_space(12.0);
+
+                    egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("SAVE LIBRARY").size(12.0).strong().color(Color32::from_rgb(105, 187, 255)));
+                            ui.add_space(8.0);
+                            ui.label(RichText::new(format!("{} item(s) detected", self.entries.len())).small().color(Color32::from_rgb(151, 162, 187)));
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                ui.checkbox(&mut self.show_autosave, "Autosave");
+                                ui.checkbox(&mut self.show_manual, "Manual saves");
+                            });
+                        });
+                        ui.add_space(8.0);
+                        egui::ScrollArea::horizontal().auto_shrink([false, true]).show(ui, |ui| {
+                            egui::Grid::new("save_table").striped(true).min_col_width(62.0).spacing([14.0, 8.0]).show(ui, |ui| {
+                                for header in ["Copy", "Slot", "Type", "Title", "Progress", "Version", "Size", "Modified", "Status"] {
+                                    ui.label(RichText::new(header).size(12.0).strong().color(Color32::from_rgb(169, 180, 205)));
+                                }
+                                ui.end_row();
+                                for entry in &mut self.entries {
+                                    if (entry.kind == SaveKind::Manual && !self.show_manual) || (entry.kind == SaveKind::Autosave && !self.show_autosave) { continue; }
+                                    ui.checkbox(&mut entry.selected, "");
+                                    ui.label(RichText::new(&entry.name).color(Color32::from_rgb(237, 231, 247)));
+                                    ui.label(RichText::new(entry.kind.label()).color(if entry.kind == SaveKind::Autosave { Color32::from_rgb(255, 190, 105) } else { Color32::from_rgb(203, 163, 255) }));
+                                    ui.label(&entry.info.title);
+                                    ui.label(entry.info.progress.map(|p| format!("{p}%")).unwrap_or_else(|| "Unknown".into()));
+                                    ui.label(&entry.version);
+                                    ui.label(format!("{} KB", entry.data.len() / 1024));
+                                    ui.label(&entry.modified);
+                                    ui.label(RichText::new("VALID").size(12.0).color(Color32::from_rgb(103, 220, 168)));
+                                    ui.end_row();
+                                }
+                            });
+                        });
+                    });
+                    ui.add_space(10.0);
+                    let status_color = if self.status_ok { Color32::from_rgb(103, 220, 168) } else { Color32::from_rgb(255, 126, 145) };
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("STATUS").strong().color(status_color));
+                        ui.label(RichText::new(&self.status).color(status_color));
+                    });
+                    ui.label(RichText::new("Destination backup is created automatically. The source folder is never edited or deleted.").small().color(Color32::from_rgb(137, 148, 174)));
+                    ui.add_space(14.0);
+                    status_strip(ui, "UPDATE STATUS", &self.update_status, self.update_status_ok);
                 });
-            });
-            ui.add_space(8.0);
-            let color = if self.status_ok { Color32::from_rgb(115, 205, 165) } else { Color32::from_rgb(245, 125, 125) };
-            ui.label(RichText::new(format!("STATUS  •  {}", self.status)).color(color));
-            ui.add_space(5.0);
-            ui.label(RichText::new("Backups are created automatically before every transfer. The source is never deleted.").small().color(Color32::from_rgb(145, 155, 170)));
         });
     }
 }
 
 fn path_card(
     ui: &mut egui::Ui,
+    number: &str,
     label: &str,
     subtitle: &str,
     emulator: &mut Emulator,
     value: &mut String,
-    _show_choose: bool,
 ) -> bool {
     let mut clicked = false;
     egui::Frame::group(ui.style())
-        .fill(Color32::from_rgb(30, 35, 43))
-        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(65, 78, 95)))
-        .inner_margin(10.0)
+        .fill(Color32::from_rgb(24, 24, 55))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(68, 67, 112)))
+        .inner_margin(12.0)
         .show(ui, |ui| {
-            ui.label(
-                RichText::new(label)
-                    .strong()
-                    .size(15.0)
-                    .color(Color32::from_rgb(120, 205, 255)),
-            );
-            ui.label(
-                RichText::new(subtitle)
-                    .small()
-                    .color(Color32::from_rgb(170, 180, 195)),
-            );
-            ui.add_space(5.0);
             ui.horizontal(|ui| {
-                ui.label("Emulator:");
-                egui::ComboBox::from_id_salt(format!("{label}-emulator"))
-                    .selected_text(emulator.name())
-                    .width(180.0)
-                    .show_ui(ui, |ui| {
-                        for choice in all_emulators() {
-                            ui.selectable_value(emulator, choice, choice.name());
-                        }
-                    });
+                ui.label(
+                    RichText::new(number)
+                        .size(20.0)
+                        .strong()
+                        .color(Color32::from_rgb(255, 143, 196)),
+                );
+                ui.vertical(|ui| {
+                    ui.label(
+                        RichText::new(label)
+                            .size(14.0)
+                            .strong()
+                            .color(Color32::from_rgb(231, 226, 247)),
+                    );
+                    ui.label(
+                        RichText::new(subtitle)
+                            .small()
+                            .color(Color32::from_rgb(150, 162, 188)),
+                    );
+                });
             });
-            ui.add_space(5.0);
+            ui.add_space(9.0);
+            ui.label(
+                RichText::new("Runner")
+                    .small()
+                    .color(Color32::from_rgb(157, 168, 193)),
+            );
+            egui::ComboBox::from_id_salt(format!("{number}-{label}-runner"))
+                .selected_text(emulator.name())
+                .width(ui.available_width() - 4.0)
+                .show_ui(ui, |ui| {
+                    for choice in all_emulators() {
+                        ui.selectable_value(emulator, choice, choice.name());
+                    }
+                });
+            ui.add_space(7.0);
             ui.label(
                 RichText::new("Folder path")
                     .small()
-                    .color(Color32::from_rgb(170, 180, 195)),
+                    .color(Color32::from_rgb(157, 168, 193)),
             );
             ui.add(
                 egui::TextEdit::singleline(value)
                     .desired_width(f32::INFINITY)
-                    .hint_text("Select or detect a save folder"),
+                    .hint_text("Detect or choose a save folder"),
             );
-            ui.add_space(6.0);
+            ui.add_space(7.0);
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_sized(Vec2::new(125.0, 28.0), egui::Button::new("Detect Path"))
+                    .add_sized(Vec2::new(126.0, 29.0), egui::Button::new("Detect path"))
                     .clicked()
                 {
                     clicked = true;
                 }
                 if ui
-                    .add_sized(Vec2::new(95.0, 28.0), egui::Button::new("Choose…"))
+                    .add_sized(Vec2::new(100.0, 29.0), egui::Button::new("Choose folder"))
                     .clicked()
                 {
                     if let Some(path) = rfd::FileDialog::new().pick_folder() {
@@ -346,33 +431,33 @@ fn path_card(
     clicked
 }
 
-fn all_emulators() -> [Emulator; 32] {
+fn all_emulators() -> [Emulator; 35] {
     [
         Emulator::Vodka,
         Emulator::Tequila,
         Emulator::Victory,
         Emulator::Mandy,
         Emulator::VodkaContinued,
-        Emulator::LarpCity,
-        Emulator::MiniXs,
-        Emulator::LarpAmd,
+        Emulator::VodkaRdna,
         Emulator::VictoryBogdy,
-        Emulator::JustCity,
         Emulator::VictoryXmem,
-        Emulator::Darner,
+        Emulator::VictoryRx580,
         Emulator::ReVictory,
         Emulator::ReVictoryRdna3,
-        Emulator::KestrelNext,
-        Emulator::VictoryRx580,
-        Emulator::Leila,
         Emulator::ReVive,
-        Emulator::VodkaRdna,
+        Emulator::JustCity,
+        Emulator::Darner,
+        Emulator::KestrelNext,
+        Emulator::Leila,
         Emulator::DarlingLucia,
         Emulator::Gimmzy,
         Emulator::Kelvaroq,
         Emulator::Yotikz,
         Emulator::Clancy,
         Emulator::LarpMoreBetter,
+        Emulator::LarpCity,
+        Emulator::LarpAmd,
+        Emulator::MiniXs,
         Emulator::Palmline,
         Emulator::Suspect,
         Emulator::Coroq,
@@ -380,19 +465,52 @@ fn all_emulators() -> [Emulator; 32] {
         Emulator::CnfLarpCommunity,
         Emulator::CnfLarpAmd,
         Emulator::CnfLarp,
+        Emulator::Shadder,
+        Emulator::KytyPs5,
+        Emulator::WingVIn,
     ]
 }
 
 fn stat_card(ui: &mut egui::Ui, label: &str, value: String, color: Color32) {
-    ui.group(|ui| {
-        ui.set_min_width(120.0);
-        ui.label(
-            RichText::new(label)
-                .small()
-                .color(Color32::from_rgb(150, 160, 175)),
-        );
-        ui.label(RichText::new(value).size(20.0).strong().color(color));
-    });
+    egui::Frame::group(ui.style())
+        .fill(Color32::from_rgb(24, 24, 55))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(54, 55, 91)))
+        .inner_margin(10.0)
+        .show(ui, |ui| {
+            ui.set_min_width(136.0);
+            ui.vertical(|ui| {
+                ui.label(
+                    RichText::new(label)
+                        .size(10.0)
+                        .strong()
+                        .color(Color32::from_rgb(147, 158, 184)),
+                );
+                ui.label(RichText::new(value).size(20.0).strong().color(color));
+            });
+        });
+}
+
+fn status_strip(ui: &mut egui::Ui, label: &str, message: &str, ok: bool) {
+    let accent = if ok {
+        Color32::from_rgb(103, 220, 168)
+    } else {
+        Color32::from_rgb(255, 126, 145)
+    };
+    egui::Frame::group(ui.style())
+        .fill(Color32::from_rgb(22, 23, 49))
+        .stroke(Stroke::new(1.0_f32, accent.gamma_multiply(0.55)))
+        .inner_margin(10.0)
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(label).size(11.0).strong().color(accent));
+                ui.separator();
+                ui.label(
+                    RichText::new(message)
+                        .size(12.0)
+                        .color(Color32::from_rgb(220, 221, 235)),
+                );
+            });
+        });
 }
 
 fn apply_theme(ctx: &egui::Context) {
@@ -410,7 +528,15 @@ fn apply_theme(ctx: &egui::Context) {
     visuals.selection.bg_fill = Color32::from_rgb(48, 93, 177);
     visuals.selection.stroke = Stroke::new(1.0_f32, Color32::from_rgb(255, 142, 194));
     visuals.override_text_color = Some(Color32::from_rgb(246, 239, 255));
-    ctx.set_visuals(visuals);
+    visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(8);
+    visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(8);
+    visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(8);
+    visuals.widgets.active.corner_radius = egui::CornerRadius::same(8);
+    let mut style = (*ctx.style()).clone();
+    style.spacing.item_spacing = egui::vec2(8.0, 8.0);
+    style.spacing.button_padding = egui::vec2(12.0, 7.0);
+    style.visuals = visuals;
+    ctx.set_style(style);
 }
 
 fn load_windows_font(ctx: &egui::Context) {

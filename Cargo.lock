@@ -1403,7 +1403,7 @@ dependencies = [
 
 [[package]]
 name = "gta6-save-transfer"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "aes",
  "chrono",

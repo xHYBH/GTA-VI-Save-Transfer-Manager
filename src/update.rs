@@ -30,7 +30,7 @@ pub fn check_and_download() -> Result<String, String> {
         .map_err(|e| friendly_network_error("Update check failed", e))?
         .into_json()
         .map_err(|e| format!("Invalid update manifest: {e}"))?;
-    if manifest.version.trim() <= CURRENT_VERSION {
+    if !is_newer_version(&manifest.version, CURRENT_VERSION) {
         return Ok(format!(
             "You already have the latest version ({CURRENT_VERSION})."
         ));
@@ -128,6 +128,29 @@ fn hex_digest(bytes: &[u8]) -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
+}
+
+fn is_newer_version(candidate: &str, current: &str) -> bool {
+    let parse = |version: &str| {
+        version
+            .trim()
+            .trim_start_matches('v')
+            .split('.')
+            .map(|part| part.parse::<u64>().unwrap_or(0))
+            .collect::<Vec<_>>()
+    };
+    let candidate = parse(candidate);
+    let current = parse(current);
+    let length = candidate.len().max(current.len());
+    (0..length)
+        .map(|index| {
+            (
+                *candidate.get(index).unwrap_or(&0),
+                *current.get(index).unwrap_or(&0),
+            )
+        })
+        .find(|(remote, local)| remote != local)
+        .is_some_and(|(remote, local)| remote > local)
 }
 
 fn friendly_network_error(prefix: &str, error: ureq::Error) -> String {

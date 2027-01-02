@@ -2,6 +2,12 @@
 
 All notable project changes are documented here. This changelog tracks the application and repository; documentation-only maintenance does not change the application version.
 
+## 0.1.10
+
+- Reorganized the interface with a scrollable main workspace so the complete save library remains accessible.
+- Moved UPDATE STATUS below the save library and kept TRANSFER STATUS next to transfer controls.
+- Added horizontal scrolling for wide save-library data and numeric update-version comparison.
+
 ## Unreleased
 
 - Improved the README download path, safety guidance, and structural-validation wording.
