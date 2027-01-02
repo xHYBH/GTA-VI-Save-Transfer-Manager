@@ -199,7 +199,6 @@ See [Contributing](CONTRIBUTING.md) and [Release procedure](docs/RELEASE.md).
 - [Portable package contents](docs/PACKAGE-CONTENTS.md)
 - [Localization plan](docs/LOCALIZATION.md)
 - [Release procedure](docs/RELEASE.md)
-- [Changelog](CHANGELOG.md)
 
 ## Disclaimer
 

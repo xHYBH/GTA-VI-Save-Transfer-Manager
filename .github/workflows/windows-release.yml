@@ -34,7 +34,6 @@ jobs:
           Copy-Item target\x86_64-pc-windows-msvc\release\gta6-save-transfer.exe dist\GTA-VI-Save-Transfer.exe
           Copy-Item README.md dist\README.md
           Copy-Item LICENSE dist\LICENSE
-          Copy-Item CHANGELOG.md dist\CHANGELOG.md
           Copy-Item CONTRIBUTING.md dist\CONTRIBUTING.md
           Copy-Item version.json dist\version.json
           Copy-Item assets dist\assets -Recurse

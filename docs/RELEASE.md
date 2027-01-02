@@ -5,7 +5,7 @@ Use this checklist when preparing a new application release. Keep the version in
 ## Before building
 
 1. Update the version in `Cargo.toml` and `version.json`.
-2. Update `CHANGELOG.md` with user-visible changes.
+2. Prepare the GitHub Release notes with the user-visible changes.
 3. Review documentation and confirm that platform and compatibility claims match the actual build.
 4. Run `cargo fmt --all -- --check`, `cargo test`, and `cargo check`.
 5. Build the intended Windows x64 release.
